@@ -1,0 +1,12 @@
+[project]
+name = "habitflow"
+version = "2.0.0"
+description = "HabitFlow - smart habit tracker (FastAPI + SQLite)"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+]
+
+[tool.vercel]
+entrypoint = "vercel_app:app"
