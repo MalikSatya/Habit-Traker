@@ -8,7 +8,10 @@ FRONTEND_DIR = BASE_DIR / "frontend"
 PAGES_DIR = FRONTEND_DIR / "pages"
 STATIC_DIR = FRONTEND_DIR / "static"
 
-# SQLite database file (created automatically on first start).
+# PostgreSQL connection string (e.g. Neon on Vercel). When set, it is used instead of SQLite.
+DATABASE_URL = os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_URL") or ""
+
+# SQLite database file for local use (created automatically on first start).
 DB_PATH = Path(os.environ.get("HABITFLOW_DB", BASE_DIR / "data" / "habitflow.db"))
 
 # Session cookie. Set HABITFLOW_SECURE_COOKIES=1 when serving over HTTPS.

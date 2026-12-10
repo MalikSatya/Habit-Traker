@@ -152,7 +152,7 @@ def update_profile(body: ProfileIn, ctx: AuthContext = Depends(get_auth_csrf), d
 def unlock_achievements(body: AchievementsIn, ctx: AuthContext = Depends(get_auth_csrf), db: Db = Depends(get_db)):
     now = iso_now()
     db.executemany(
-        "INSERT OR IGNORE INTO achievements (user_id, achievement_id, unlocked_at) VALUES (?, ?, ?)",
+        "INSERT INTO achievements (user_id, achievement_id, unlocked_at) VALUES (?, ?, ?) ON CONFLICT DO NOTHING",
         [(ctx.user_id, aid, now) for aid in set(body.ids) if aid in ACHIEVEMENT_IDS],
     )
     db.commit()
@@ -167,15 +167,16 @@ def add_notification(body: NotificationIn, ctx: AuthContext = Depends(get_auth_c
         own = db.execute("SELECT id FROM habits WHERE id = ? AND user_id = ?", (int(body.habitId), ctx.user_id)).fetchone()
         habit_id = own["id"] if own else None
     cur = db.execute(
-        "INSERT INTO notifications (user_id, kind, title, body, habit_id, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+        "INSERT INTO notifications (user_id, kind, title, body, habit_id, created_at) VALUES (?, ?, ?, ?, ?, ?) RETURNING id",
         (ctx.user_id, body.kind, body.title, body.body, habit_id, iso_now()),
     )
+    new_id = cur.fetchall()[0][0]
     db.execute(
         "DELETE FROM notifications WHERE user_id = ? AND id NOT IN (SELECT id FROM notifications WHERE user_id = ? ORDER BY id DESC LIMIT ?)",
         (ctx.user_id, ctx.user_id, config.MAX_NOTIFICATIONS),
     )
     db.commit()
-    return notification_to_dict(db.execute("SELECT * FROM notifications WHERE id = ?", (cur.lastrowid,)).fetchone())
+    return notification_to_dict(db.execute("SELECT * FROM notifications WHERE id = ?", (new_id,)).fetchone())
 
 
 @router.post("/notifications/read")

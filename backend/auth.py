@@ -125,10 +125,10 @@ def register(body: RegisterIn, request: Request, response: Response, db: sqlite3
         raise HTTPException(422, "Your password can't be the same as your email.")
     now = iso_now()
     cur = db.execute(
-        "INSERT INTO users (email, name, password_hash, created_at, password_changed_at) VALUES (?, ?, ?, ?, ?)",
+        "INSERT INTO users (email, name, password_hash, created_at, password_changed_at) VALUES (?, ?, ?, ?, ?) RETURNING id",
         (body.email, body.name, hash_password(body.password), now, now),
     )
-    user_id = cur.lastrowid
+    user_id = cur.fetchall()[0][0]
     if body.sample:
         create_sample_data(db, user_id, client_today(body.today), body.tzOffset)
     csrf = create_session(db, response, request, user_id, remember=False)

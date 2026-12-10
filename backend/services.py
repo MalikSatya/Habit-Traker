@@ -83,12 +83,12 @@ def insert_habit(db: sqlite3.Connection, user_id: int, h: dict) -> int:
     cur = db.execute(
         """INSERT INTO habits (user_id, name, description, category, custom_category, icon, color, frequency,
                scheduled_days, times_per_week, target, reminder_enabled, reminder_time, created_at, start_date, archived)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id""",
         (user_id, h["name"], h["description"], h["category"], h["customCategory"], h["icon"], h["color"],
          h["frequency"], ",".join(str(d) for d in h["scheduledDays"]), h["timesPerWeek"], h["target"],
          int(h["reminderEnabled"]), h["reminderTime"], h["createdAt"], h["startDate"], int(h.get("archived", False))),
     )
-    return cur.lastrowid
+    return cur.fetchall()[0][0]
 
 
 def clear_user_data(db: sqlite3.Connection, user_id: int) -> None:

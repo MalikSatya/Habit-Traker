@@ -60,8 +60,16 @@ tests/          API tests (pytest)
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `HABITFLOW_DB` | `data/habitflow.db` | SQLite database path |
+| `DATABASE_URL` | *(unset)* | PostgreSQL connection string. When set, it is used instead of SQLite |
+| `HABITFLOW_DB` | `data/habitflow.db` | SQLite database path, used only when `DATABASE_URL` is unset |
 | `HABITFLOW_SECURE_COOKIES` | `0` | Set to `1` when serving over HTTPS |
+
+## Deploying on Vercel
+
+Vercel's filesystem is temporary, so a SQLite file there loses accounts and sessions between requests.
+Use PostgreSQL instead: add the **Neon** integration (Storage → Neon) to the project. It sets
+`DATABASE_URL` automatically, and the tables are created on the first request. The entrypoint is
+`vercel_app:app` (see `pyproject.toml`).
 
 ## Notes
 
