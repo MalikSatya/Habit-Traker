@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="HabitFlow — a smart habit tracker. Small habits. Big transformations.">
+<title>HabitFlow — Smart Habit Tracker</title>
+<link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+<script src="/static/js/theme.js"></script>
+<link rel="stylesheet" href="/static/css/base.css">
+<link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+<noscript><p style="padding:24px">HabitFlow needs JavaScript enabled to run.</p></noscript>
+<div class="app" id="app">
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true" data-icon="check"></div>
+      <div>
+        <div class="brand-name">HabitFlow</div>
+        <div class="brand-tag">Small habits. Big transformations.</div>
+      </div>
+      <button type="button" class="btn-icon sidebar-close" data-action="close-sidebar" aria-label="Close menu" data-icon="x"></button>
+    </div>
+    <div class="nav-label" id="nav-label">Menu</div>
+    <nav class="nav" aria-labelledby="nav-label">
+      <a href="#/dashboard" class="nav-item" data-view="dashboard"><span data-icon="dashboard"></span><span>Dashboard</span></a>
+      <a href="#/habits" class="nav-item" data-view="habits"><span data-icon="habits"></span><span>My Habits</span><span class="nav-count" id="nav-count-habits"></span></a>
+      <a href="#/calendar" class="nav-item" data-view="calendar"><span data-icon="calendar"></span><span>Calendar</span></a>
+      <a href="#/stats" class="nav-item" data-view="stats"><span data-icon="chart"></span><span>Statistics</span></a>
+      <a href="#/settings" class="nav-item" data-view="settings"><span data-icon="settings"></span><span>Settings</span></a>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="motto" id="motto"></div>
+      <button type="button" class="theme-toggle" id="theme-toggle" role="switch" aria-checked="false" data-action="theme-toggle">
+        <span id="theme-toggle-icon"></span><span>Dark mode</span><span class="mini-switch" aria-hidden="true"></span>
+      </button>
+      <div class="profile-wrap">
+        <a href="#/settings" class="profile" id="profile" aria-label="Profile and settings"></a>
+        <button type="button" class="btn-icon" data-action="logout" aria-label="Sign out" data-tip="Sign out" data-icon="logout"></button>
+      </div>
+    </div>
+  </aside>
+  <div class="scrim" data-action="close-sidebar"></div>
+
+  <div class="main">
+    <header class="topbar">
+      <button type="button" class="btn-icon menu-btn" data-action="open-sidebar" aria-label="Open menu" aria-controls="sidebar" data-icon="menu"></button>
+      <div class="greeting">
+        <h1 id="greeting">Welcome back</h1>
+        <p id="today-label"></p>
+      </div>
+      <div class="topbar-actions">
+        <div class="bell-wrap">
+          <button type="button" class="btn-icon outlined" id="bell-btn" data-action="bell" aria-haspopup="dialog" aria-expanded="false" aria-controls="bell-panel" aria-label="Notifications">
+            <span data-icon="bell"></span><span class="bell-badge" id="bell-badge" hidden></span>
+          </button>
+          <div class="bell-panel" id="bell-panel" role="dialog" aria-label="Notifications" hidden></div>
+        </div>
+        <button type="button" class="btn btn-primary add-btn" data-action="add-habit" aria-label="Add new habit"><span data-icon="plus"></span><span class="btn-label">New habit</span></button>
+      </div>
+      <label class="search" for="global-search">
+        <span data-icon="search"></span>
+        <input id="global-search" type="search" placeholder="Search habits…" autocomplete="off" spellcheck="false" aria-label="Search habits by name">
+        <kbd aria-hidden="true">/</kbd>
+      </label>
+    </header>
+    <div class="banner" id="storage-banner" role="alert" hidden><span data-icon="alert"></span><span id="storage-banner-text"></span></div>
+    <main class="content" id="view" tabindex="-1" aria-live="off"></main>
+  </div>
+</div>
+<div id="modal-root"></div>
+<div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+<div class="tooltip" id="tooltip" role="tooltip"></div>
+<script src="/static/js/app.js" defer></script>
+</body>
+</html>

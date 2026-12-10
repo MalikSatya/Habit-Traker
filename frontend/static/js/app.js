@@ -1,885 +1,11 @@
-<!DOCTYPE html>
-<html lang="en" data-theme="light">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="HabitFlow — a smart habit tracker. Small habits. Big transformations.">
-<title>HabitFlow — Smart Habit Tracker</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%235b52e5'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11.5' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<style>
-/* =========================================================
-   Design tokens
-   ========================================================= */
-:root {
-  --font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --radius: 14px;
-  --radius-sm: 10px;
-  --radius-xs: 8px;
-  --sidebar-w: 252px;
-  --ease: cubic-bezier(.2, .7, .2, 1);
-}
-[data-theme="light"] {
-  color-scheme: light;
-  --bg: #f4f5f9;
-  --surface: #ffffff;
-  --surface-2: #f8f9fb;
-  --surface-3: #eff1f6;
-  --border: #e6e8ef;
-  --border-strong: #d5d9e3;
-  --text: #1c2133;
-  --text-2: #535a6f;
-  --text-3: #868ca0;
-  --primary: #5b52e5;
-  --primary-hover: #4b42d3;
-  --primary-soft: #eeedfd;
-  --primary-ink: #4338ca;
-  --on-primary: #ffffff;
-  --success: #15a34a;
-  --success-soft: #e6f6ec;
-  --warning: #d97706;
-  --warning-soft: #fdf2e0;
-  --danger: #dc2626;
-  --danger-soft: #fdeaea;
-  --flame: #f97316;
-  --grid: #eceef3;
-  --shadow-sm: 0 1px 2px rgba(20, 24, 40, .05);
-  --shadow: 0 1px 2px rgba(20, 24, 40, .04), 0 6px 18px -8px rgba(20, 24, 40, .10);
-  --shadow-lg: 0 24px 60px -16px rgba(20, 24, 40, .30);
-  --scrim: rgba(15, 18, 30, .42);
-}
-[data-theme="dark"] {
-  color-scheme: dark;
-  --bg: #0d0f15;
-  --surface: #151821;
-  --surface-2: #1a1e29;
-  --surface-3: #222735;
-  --border: #252a38;
-  --border-strong: #343a4c;
-  --text: #e8eaf2;
-  --text-2: #a6acbe;
-  --text-3: #707789;
-  --primary: #6c63f0;
-  --primary-hover: #7d75f5;
-  --primary-soft: rgba(124, 116, 245, .16);
-  --primary-ink: #aea9fb;
-  --on-primary: #ffffff;
-  --success: #3ccf7e;
-  --success-soft: rgba(60, 207, 126, .14);
-  --warning: #f2aa3c;
-  --warning-soft: rgba(242, 170, 60, .14);
-  --danger: #f36b6b;
-  --danger-soft: rgba(243, 107, 107, .14);
-  --flame: #fb923c;
-  --grid: #20242f;
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .35);
-  --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px -10px rgba(0, 0, 0, .55);
-  --shadow-lg: 0 28px 70px -16px rgba(0, 0, 0, .7);
-  --scrim: rgba(0, 0, 0, .6);
-}
-
-/* =========================================================
-   Base
-   ========================================================= */
-*, *::before, *::after { box-sizing: border-box; }
-html, body { margin: 0; min-height: 100%; }
-body {
-  font-family: var(--font);
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--text);
-  background: var(--bg);
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-  transition: background-color .2s, color .2s;
-}
-body.modal-open { overflow: hidden; }
-h1, h2, h3, h4, p { margin: 0; }
-a { color: var(--primary-ink); text-decoration: none; }
-a:hover { text-decoration: underline; }
-button, input, select, textarea { font: inherit; color: inherit; }
-button { cursor: pointer; }
-:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 6px; }
-.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-.icon { width: 18px; height: 18px; flex: none; display: block; }
-.muted { color: var(--text-3); }
-.spacer { flex: 1; }
-[hidden] { display: none !important; }
-
-/* =========================================================
-   App shell
-   ========================================================= */
-.app { display: flex; min-height: 100vh; }
-.sidebar {
-  position: sticky; top: 0; height: 100vh;
-  width: var(--sidebar-w); flex: none;
-  background: var(--surface);
-  border-right: 1px solid var(--border);
-  display: flex; flex-direction: column;
-  padding: 20px 14px 16px;
-  z-index: 50;
-}
-.brand { display: flex; align-items: center; gap: 11px; padding: 2px 8px 22px; }
-.brand-mark {
-  width: 36px; height: 36px; border-radius: 10px; flex: none;
-  background: var(--primary); color: #fff; display: grid; place-items: center;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 4px 12px -4px var(--primary);
-}
-.brand-mark .icon { width: 20px; height: 20px; stroke-width: 2.6; }
-.brand-name { font-weight: 700; font-size: 16px; letter-spacing: -.02em; }
-.brand-tag { font-size: 11px; color: var(--text-3); line-height: 1.3; }
-.btn-icon.sidebar-close { margin-left: auto; display: none; }
-.nav-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--text-3); padding: 0 10px 8px; }
-.nav { display: flex; flex-direction: column; gap: 2px; }
-.nav-item {
-  display: flex; align-items: center; gap: 11px;
-  padding: 9px 10px; border-radius: 9px;
-  color: var(--text-2); font-weight: 500; text-decoration: none;
-  transition: background .15s, color .15s;
-}
-.nav-item:hover { background: var(--surface-3); color: var(--text); text-decoration: none; }
-.nav-item[aria-current="page"] { background: var(--primary-soft); color: var(--primary-ink); font-weight: 600; }
-.nav-item .nav-count { margin-left: auto; font-size: 11.5px; color: var(--text-3); font-weight: 500; }
-.sidebar-foot { margin-top: auto; display: flex; flex-direction: column; gap: 10px; }
-.motto {
-  margin: 0 4px 6px; padding: 14px; border-radius: 12px;
-  background: var(--surface-2); border: 1px solid var(--border);
-  font-size: 12.5px; color: var(--text-2);
-}
-.motto strong { display: flex; align-items: center; gap: 6px; color: var(--text); font-size: 12.5px; margin-bottom: 4px; }
-.motto .icon { width: 15px; height: 15px; color: var(--primary); }
-.theme-toggle {
-  display: flex; align-items: center; gap: 11px; width: 100%;
-  padding: 9px 10px; border-radius: 9px; border: 0; background: transparent;
-  color: var(--text-2); font-weight: 500; text-align: left;
-}
-.theme-toggle:hover { background: var(--surface-3); color: var(--text); }
-.mini-switch { margin-left: auto; width: 32px; height: 18px; border-radius: 99px; background: var(--border-strong); position: relative; transition: background .2s; flex: none; }
-.mini-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .2s var(--ease); }
-.theme-toggle[aria-checked="true"] .mini-switch { background: var(--primary); }
-.theme-toggle[aria-checked="true"] .mini-switch::after { transform: translateX(14px); }
-.profile {
-  display: flex; align-items: center; gap: 11px;
-  padding: 10px; border-radius: 12px; border: 1px solid var(--border);
-  color: var(--text); text-decoration: none; background: var(--surface);
-  transition: background .15s, border-color .15s;
-}
-.profile:hover { background: var(--surface-2); border-color: var(--border-strong); text-decoration: none; }
-.avatar {
-  width: 36px; height: 36px; border-radius: 50%; flex: none;
-  display: grid; place-items: center; font-weight: 650; font-size: 13px;
-  background: linear-gradient(135deg, #8b85f7, #5b52e5); color: #fff;
-}
-.profile-meta { display: flex; flex-direction: column; min-width: 0; }
-.profile-name { font-weight: 600; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.profile-sub { font-size: 11.5px; color: var(--text-3); white-space: nowrap; }
-.scrim { display: none; }
-
-.main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.topbar {
-  position: sticky; top: 0; z-index: 30;
-  display: flex; align-items: center; gap: 16px;
-  padding: 16px 32px;
-  background: color-mix(in srgb, var(--bg) 86%, transparent);
-  backdrop-filter: saturate(1.4) blur(10px);
-  -webkit-backdrop-filter: saturate(1.4) blur(10px);
-  border-bottom: 1px solid var(--border);
-}
-.btn-icon.menu-btn { display: none; order: 0; }
-.greeting { order: 1; }
-.topbar > .search { order: 2; margin-left: auto; }
-.topbar-actions { order: 3; }
-.greeting { min-width: 0; }
-.greeting h1 { font-size: 18px; font-weight: 650; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.greeting p { font-size: 12.5px; color: var(--text-3); }
-.topbar-actions { display: flex; align-items: center; gap: 10px; }
-.search {
-  display: flex; align-items: center; gap: 8px;
-  height: 38px; width: 280px; padding: 0 10px 0 12px;
-  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
-  color: var(--text-3); transition: border-color .15s, box-shadow .15s;
-}
-.search:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
-.search .icon { width: 16px; height: 16px; }
-.search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text); height: 100%; }
-.search input::placeholder { color: var(--text-3); }
-.search input::-webkit-search-cancel-button { cursor: pointer; }
-kbd {
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11px;
-  padding: 1px 6px; border-radius: 5px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-3);
-}
-.bell-wrap { position: relative; }
-.bell-badge {
-  position: absolute; top: 4px; right: 4px; min-width: 16px; height: 16px; padding: 0 4px;
-  border-radius: 99px; background: var(--danger); color: #fff; font-size: 10px; font-weight: 700;
-  display: grid; place-items: center; border: 2px solid var(--bg); line-height: 1;
-}
-.banner {
-  margin: 12px 32px 0; padding: 10px 14px; border-radius: 10px;
-  background: var(--warning-soft); color: var(--text); border: 1px solid color-mix(in srgb, var(--warning) 35%, transparent);
-  display: flex; gap: 10px; align-items: center; font-size: 13px;
-}
-.banner .icon { color: var(--warning); }
-.content { padding: 24px 32px 56px; width: 100%; max-width: 1480px; outline: none; }
-.view-enter { animation: viewIn .25s var(--ease); }
-@keyframes viewIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-
-/* =========================================================
-   Generic components
-   ========================================================= */
-.page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
-.page-title { font-size: 20px; font-weight: 650; letter-spacing: -.02em; }
-.page-sub { color: var(--text-3); font-size: 13px; margin-top: 2px; }
-.page-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-
-.card {
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px;
-  min-width: 0;
-}
-.card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
-.card-title { font-size: 14.5px; font-weight: 620; letter-spacing: -.01em; display: flex; align-items: center; gap: 8px; }
-.card-sub { font-size: 12.5px; color: var(--text-3); margin-top: 2px; }
-.stack { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
-
-.btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-  height: 38px; padding: 0 14px; border-radius: 10px;
-  border: 1px solid transparent; background: transparent; color: var(--text);
-  font-weight: 560; font-size: 13.5px; white-space: nowrap; text-decoration: none;
-  transition: background .15s, border-color .15s, color .15s, box-shadow .15s, transform .05s;
-}
-.btn:hover { text-decoration: none; }
-.btn:active { transform: translateY(1px); }
-.btn .icon { width: 16px; height: 16px; }
-.btn-primary { background: var(--primary); color: var(--on-primary); box-shadow: 0 1px 2px rgba(0,0,0,.1), inset 0 1px 0 rgba(255,255,255,.14); }
-.btn-primary:hover { background: var(--primary-hover); }
-.btn-secondary { background: var(--surface); border-color: var(--border); box-shadow: var(--shadow-sm); }
-.btn-secondary:hover { background: var(--surface-2); border-color: var(--border-strong); }
-.btn-ghost { color: var(--text-2); }
-.btn-ghost:hover { background: var(--surface-3); color: var(--text); }
-.btn-danger { background: var(--danger); color: #fff; }
-.btn-danger:hover { filter: brightness(.94); }
-.btn-danger-soft { background: var(--danger-soft); color: var(--danger); }
-.btn-danger-soft:hover { filter: brightness(.97); }
-.danger-text { color: var(--danger); }
-.danger-text:hover { background: var(--danger-soft); color: var(--danger); }
-.btn-sm { height: 32px; padding: 0 11px; font-size: 12.5px; border-radius: 8px; }
-.btn:disabled, .btn-icon:disabled { opacity: .45; cursor: not-allowed; transform: none; }
-.btn-icon {
-  width: 36px; height: 36px; border-radius: 10px; flex: none;
-  display: inline-grid; place-items: center;
-  border: 1px solid transparent; background: transparent; color: var(--text-2);
-  transition: background .15s, color .15s, border-color .15s;
-}
-.btn-icon:hover { background: var(--surface-3); color: var(--text); }
-.btn-icon.outlined { border-color: var(--border); background: var(--surface); }
-.btn-icon.outlined:hover { border-color: var(--border-strong); }
-.btn-icon.sm { width: 30px; height: 30px; border-radius: 8px; }
-.btn-icon.sm .icon { width: 16px; height: 16px; }
-
-.chip {
-  display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px;
-  border-radius: 99px; font-size: 11.5px; font-weight: 550;
-  background: var(--surface-3); color: var(--text-2); white-space: nowrap;
-}
-.chip .icon { width: 12px; height: 12px; }
-.chip-icon {
-  width: 36px; height: 36px; border-radius: 10px; flex: none;
-  display: grid; place-items: center;
-  color: var(--hc, var(--primary));
-  background: color-mix(in srgb, var(--hc, var(--primary)) 14%, transparent);
-}
-.chip-icon .icon { width: 18px; height: 18px; }
-.chip-icon.lg { width: 42px; height: 42px; border-radius: 12px; }
-.chip-icon.lg .icon { width: 21px; height: 21px; }
-.chip-icon.sm { width: 28px; height: 28px; border-radius: 8px; }
-.chip-icon.sm .icon { width: 15px; height: 15px; }
-
-.status-pill { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 99px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
-.status-pill .icon { width: 12px; height: 12px; }
-.pill-success { background: var(--success-soft); color: var(--success); }
-.pill-warning { background: var(--warning-soft); color: var(--warning); }
-.pill-danger { background: var(--danger-soft); color: var(--danger); }
-.pill-neutral { background: var(--surface-3); color: var(--text-2); }
-.pill-primary { background: var(--primary-soft); color: var(--primary-ink); }
-
-.flame { display: inline-flex; align-items: center; gap: 3px; font-weight: 650; font-size: 13px; color: var(--text-3); white-space: nowrap; }
-.flame .icon { width: 16px; height: 16px; }
-.flame small { font-size: 11px; font-weight: 500; color: var(--text-3); }
-.flame.is-lit { color: var(--text); }
-.flame.is-lit .icon { color: var(--flame); fill: color-mix(in srgb, var(--flame) 28%, transparent); }
-
-/* Completion check button */
-.check {
-  width: 26px; height: 26px; border-radius: 50%; flex: none;
-  border: 2px solid var(--border-strong); background: transparent; color: transparent;
-  display: grid; place-items: center; padding: 0;
-  transition: background .15s, border-color .15s, color .15s, transform .15s var(--ease);
-}
-.check .icon { width: 14px; height: 14px; stroke-width: 3; }
-.check:hover:not(:disabled) { border-color: var(--hc, var(--primary)); color: color-mix(in srgb, var(--hc, var(--primary)) 55%, transparent); }
-.check[aria-pressed="true"] { background: var(--hc, var(--primary)); border-color: var(--hc, var(--primary)); color: #fff; }
-.check[aria-pressed="true"]:hover { filter: brightness(.95); color: #fff; }
-.check:active:not(:disabled) { transform: scale(.9); }
-.check:disabled { opacity: .45; cursor: not-allowed; border-style: dashed; }
-
-/* Forms */
-.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; border: 0; padding: 0; margin: 0; }
-.field > label, .field > legend, .field-label { font-size: 12.5px; font-weight: 600; color: var(--text-2); padding: 0; }
-.field .opt { font-weight: 400; color: var(--text-3); }
-.input, .select, .textarea {
-  width: 100%; height: 40px; padding: 0 12px; border-radius: 10px;
-  border: 1px solid var(--border); background: var(--surface); color: var(--text);
-  outline: none; transition: border-color .15s, box-shadow .15s;
-}
-.textarea { height: auto; min-height: 70px; padding: 10px 12px; resize: vertical; line-height: 1.45; }
-.select { appearance: none; -webkit-appearance: none; padding-right: 34px; cursor: pointer;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23868ca0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
-  background-repeat: no-repeat; background-position: right 10px center; background-size: 16px; }
-.select.sm, .input.sm { height: 34px; font-size: 13px; border-radius: 9px; }
-.input:focus, .select:focus, .textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
-.input[aria-invalid="true"], .textarea[aria-invalid="true"], .select[aria-invalid="true"] { border-color: var(--danger); box-shadow: 0 0 0 3px var(--danger-soft); }
-.input:disabled { opacity: .55; cursor: not-allowed; }
-.field-error { color: var(--danger); font-size: 12px; min-height: 0; }
-.field-error:empty { display: none; }
-.field-hint { color: var(--text-3); font-size: 12px; }
-.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-
-.switch { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
-.switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.switch-track { width: 38px; height: 22px; border-radius: 99px; background: var(--border-strong); position: relative; flex: none; transition: background .2s; }
-.switch-track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.3); transition: transform .2s var(--ease); }
-.switch input:checked + .switch-track { background: var(--primary); }
-.switch input:checked + .switch-track::after { transform: translateX(16px); }
-.switch input:focus-visible + .switch-track { outline: 2px solid var(--primary); outline-offset: 2px; }
-.switch input:disabled + .switch-track { opacity: .5; cursor: not-allowed; }
-
-.segmented { display: inline-flex; padding: 3px; gap: 2px; border-radius: 10px; background: var(--surface-3); border: 1px solid var(--border); flex-wrap: wrap; }
-.segmented button, .segmented label {
-  border: 0; background: transparent; color: var(--text-2);
-  height: 30px; padding: 0 12px; border-radius: 7px; font-size: 12.5px; font-weight: 560;
-  display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; position: relative;
-}
-.segmented button:hover, .segmented label:hover { color: var(--text); }
-.segmented button[aria-pressed="true"], .segmented label:has(input:checked) { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
-.segmented input { position: absolute; opacity: 0; pointer-events: none; }
-.segmented label:has(input:focus-visible) { outline: 2px solid var(--primary); outline-offset: 1px; }
-.segmented .count { font-size: 11px; color: var(--text-3); font-weight: 500; }
-
-/* =========================================================
-   Dashboard
-   ========================================================= */
-.stat-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
-.stat-card { padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
-.stat-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.stat-label { font-size: 12.5px; color: var(--text-2); font-weight: 550; }
-.stat-ico { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--surface-3); color: var(--text-2); }
-.stat-ico .icon { width: 16px; height: 16px; }
-.stat-ico.primary { background: var(--primary-soft); color: var(--primary-ink); }
-.stat-ico.success { background: var(--success-soft); color: var(--success); }
-.stat-ico.warning { background: var(--warning-soft); color: var(--warning); }
-.stat-ico.flame { background: color-mix(in srgb, var(--flame) 14%, transparent); color: var(--flame); }
-.stat-value { font-size: 26px; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.stat-value small { font-size: 14px; color: var(--text-3); font-weight: 550; letter-spacing: 0; margin-left: 2px; }
-.stat-foot { font-size: 12px; color: var(--text-3); display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.delta { font-weight: 650; }
-.delta.up { color: var(--success); }
-.delta.down { color: var(--danger); }
-.meter { height: 6px; border-radius: 99px; background: var(--surface-3); overflow: hidden; }
-.meter > span { display: block; height: 100%; border-radius: 99px; background: var(--hc, var(--primary)); transition: width .4s var(--ease); }
-
-.dash-cols { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
-
-.habit-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.habit-row {
-  display: flex; align-items: center; gap: 12px;
-  padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border);
-  background: var(--surface); transition: background .15s, border-color .15s;
-}
-.habit-row:hover { background: var(--surface-2); border-color: var(--border-strong); }
-.habit-row.is-done .hr-name { color: var(--text-3); text-decoration: line-through; text-decoration-color: var(--border-strong); }
-.hr-main { flex: 1; min-width: 0; }
-.hr-name { font-weight: 580; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hr-meta { font-size: 12px; color: var(--text-3); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.hr-meta .icon { width: 12px; height: 12px; }
-.hr-meta > span { display: inline-flex; align-items: center; gap: 4px; }
-.dot-sep { width: 3px; height: 3px; border-radius: 50%; background: var(--border-strong); }
-.hr-edit { opacity: 0; transition: opacity .15s; }
-.habit-row:hover .hr-edit, .hr-edit:focus-visible { opacity: 1; }
-.list-foot { margin-top: 12px; font-size: 12.5px; color: var(--text-3); }
-
-.progress-card { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; }
-.ring-wrap { position: relative; width: 148px; height: 148px; }
-.ring { display: block; }
-.ring-track { stroke: var(--surface-3); fill: none; }
-.ring-fill { stroke: var(--primary); fill: none; stroke-linecap: round; transition: stroke-dashoffset .6s var(--ease); }
-.ring-fill.complete { stroke: var(--success); }
-.ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.ring-center b { font-size: 30px; font-weight: 700; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
-.ring-center span { font-size: 12px; color: var(--text-3); margin-top: 4px; }
-.motivation { font-size: 13px; color: var(--text-2); max-width: 260px; }
-.motivation strong { display: block; color: var(--text); font-size: 14px; margin-bottom: 2px; }
-.quote { width: 100%; padding: 12px 14px; border-radius: 12px; background: var(--surface-2); border: 1px dashed var(--border-strong); font-size: 12.5px; color: var(--text-2); font-style: italic; }
-
-.mini-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
-.mini-item { display: flex; align-items: center; gap: 11px; min-width: 0; }
-.mini-item .mi-main { flex: 1; min-width: 0; }
-.mini-item .mi-title { font-weight: 570; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mini-item .mi-sub { font-size: 12px; color: var(--text-3); }
-.time-badge { font-size: 12px; font-weight: 600; color: var(--text-2); background: var(--surface-3); padding: 3px 8px; border-radius: 7px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.badge-ico { width: 36px; height: 36px; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--warning-soft); color: var(--warning); }
-.badge-ico .icon { width: 18px; height: 18px; }
-.next-goal { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--text-2); display: flex; flex-direction: column; gap: 6px; }
-
-.summary-row { display: grid; grid-template-columns: minmax(0, 200px) minmax(0, 1fr) 54px; align-items: center; gap: 14px; padding: 7px 0; }
-.summary-row .sr-name { display: flex; align-items: center; gap: 10px; min-width: 0; font-weight: 560; font-size: 13px; }
-.summary-row .sr-name span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.summary-row .sr-val { text-align: right; font-size: 12.5px; color: var(--text-2); font-variant-numeric: tabular-nums; font-weight: 600; }
-
-/* Bar chart (HTML/CSS) */
-.bar-chart { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 6px; }
-.bc-axis { position: relative; height: var(--h, 160px); font-size: 11px; color: var(--text-3); font-variant-numeric: tabular-nums; }
-.bc-axis span { position: absolute; right: 0; transform: translateY(-50%); }
-.bc-plot { position: relative; }
-.bc-grid { position: absolute; inset: 0 0 auto 0; height: var(--h, 160px); pointer-events: none; }
-.bc-grid i { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--grid); }
-.bc-grid i.base { border-top: 1px solid var(--border-strong); }
-.bc-cols { position: relative; display: flex; gap: 2px; }
-.bc-col { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; border-radius: 8px; outline-offset: 0; }
-.bc-track { position: relative; width: 100%; height: var(--h, 160px); display: flex; align-items: flex-end; justify-content: center; border-radius: 8px; transition: background .15s; }
-.bc-col:hover .bc-track, .bc-col:focus-visible .bc-track { background: color-mix(in srgb, var(--primary) 6%, transparent); }
-.bc-bar { width: min(28px, 62%); min-height: 2px; background: var(--primary); border-radius: 4px 4px 0 0; transition: height .5s var(--ease); }
-.bc-col.is-muted .bc-bar { background: color-mix(in srgb, var(--primary) 45%, var(--surface)); }
-.bc-val { position: absolute; left: 50%; transform: translate(-50%, -4px); font-size: 11px; font-weight: 650; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.bc-na { position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%); color: var(--text-3); font-size: 11px; }
-.bc-label { font-size: 11.5px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.bc-col.is-current .bc-label { color: var(--text); font-weight: 600; }
-.chart-foot { display: flex; gap: 24px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); flex-wrap: wrap; }
-.chart-foot div { display: flex; flex-direction: column; }
-.chart-foot b { font-size: 16px; font-weight: 680; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.chart-foot span { font-size: 12px; color: var(--text-3); }
-
-/* Line chart (SVG + HTML labels) */
-.line-chart { display: grid; grid-template-columns: 34px minmax(0, 1fr); grid-template-rows: auto 22px; column-gap: 6px; }
-.lc-y { position: relative; height: 220px; font-size: 11px; color: var(--text-3); font-variant-numeric: tabular-nums; }
-.lc-y span { position: absolute; right: 0; transform: translateY(-50%); }
-.lc-plot { position: relative; height: 220px; }
-.lc-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.lc-grid { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--grid); }
-.lc-grid.base { border-top: 1px solid var(--border-strong); }
-.lc-line { fill: none; stroke: var(--primary); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.lc-area { fill: var(--primary); opacity: .1; stroke: none; }
-.lc-hit { position: absolute; top: 0; bottom: 0; }
-.lc-hit::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1px solid var(--border-strong); opacity: 0; transition: opacity .1s; }
-.lc-hit:hover::before { opacity: 1; }
-.lc-dot { position: absolute; left: 50%; width: 9px; height: 9px; border-radius: 50%; background: var(--primary); border: 2px solid var(--surface); transform: translate(-50%, -50%); opacity: 0; transition: opacity .1s; pointer-events: none; }
-.lc-dot.show, .lc-hit:hover .lc-dot { opacity: 1; }
-.lc-x { grid-column: 2; position: relative; font-size: 11px; color: var(--text-3); }
-.lc-x span { position: absolute; top: 6px; transform: translateX(-50%); white-space: nowrap; }
-.lc-x span.first { transform: none; }
-.lc-x span.last { transform: translateX(-100%); }
-
-/* =========================================================
-   My Habits
-   ========================================================= */
-.toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 18px; }
-.toolbar .select { width: auto; min-width: 170px; }
-.search-chip { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 6px 0 10px; border-radius: 99px; background: var(--primary-soft); color: var(--primary-ink); font-size: 12.5px; font-weight: 560; }
-.search-chip button { border: 0; background: transparent; color: inherit; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; padding: 0; }
-.search-chip button:hover { background: color-mix(in srgb, var(--primary) 18%, transparent); }
-.search-chip .icon { width: 13px; height: 13px; }
-.habit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
-.habit-card { display: flex; flex-direction: column; gap: 14px; padding: 18px; position: relative; transition: border-color .15s, box-shadow .15s, transform .15s var(--ease); }
-.habit-card:hover { border-color: var(--border-strong); box-shadow: 0 2px 4px rgba(20,24,40,.04), 0 12px 28px -12px rgba(20,24,40,.18); }
-.habit-card.is-archived { opacity: .8; }
-.hc-top { display: flex; align-items: flex-start; gap: 12px; }
-.hc-title { flex: 1; min-width: 0; }
-.hc-title h3 { font-size: 15px; font-weight: 620; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hc-title p { font-size: 12px; color: var(--text-3); margin-top: 1px; }
-.hc-desc { font-size: 13px; color: var(--text-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 0; }
-.hc-tags { display: flex; gap: 6px; flex-wrap: wrap; }
-.hc-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-.wd { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10.5px; color: var(--text-3); }
-.wd i { width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; background: var(--surface-3); }
-.wd i .icon { width: 12px; height: 12px; stroke-width: 3; color: #fff; }
-.wd.done i { background: var(--hc); }
-.wd.missed i { background: transparent; border: 1.5px solid var(--border-strong); }
-.wd.off i { background: transparent; position: relative; }
-.wd.off i::after { content: ""; width: 8px; height: 2px; border-radius: 2px; background: var(--border-strong); }
-.wd.pending i { background: transparent; border: 1.5px dashed var(--hc); }
-.wd.future i { background: var(--surface-2); }
-.wd.today { color: var(--text); font-weight: 650; }
-.hc-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 12px; border-radius: 11px; background: var(--surface-2); border: 1px solid var(--border); }
-.hc-stats div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.hc-stats span { font-size: 11px; color: var(--text-3); }
-.hc-stats b { font-size: 14px; font-weight: 680; font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 4px; }
-.hc-stats b .icon { width: 14px; height: 14px; color: var(--flame); }
-.hc-actions { display: flex; gap: 4px; align-items: center; }
-.add-card { border: 1.5px dashed var(--border-strong); background: transparent; box-shadow: none; color: var(--text-2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 220px; border-radius: var(--radius); font-weight: 560; transition: border-color .15s, color .15s, background .15s; }
-.add-card:hover { border-color: var(--primary); color: var(--primary-ink); background: var(--primary-soft); }
-.add-card .chip-icon { --hc: var(--primary); }
-
-.empty { text-align: center; padding: 48px 20px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.empty .empty-ico { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; background: var(--primary-soft); color: var(--primary-ink); margin-bottom: 4px; }
-.empty .empty-ico .icon { width: 26px; height: 26px; }
-.empty h3 { font-size: 16px; font-weight: 640; }
-.empty p { color: var(--text-3); max-width: 380px; font-size: 13px; }
-.empty .row { display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap; justify-content: center; }
-.empty.compact { padding: 22px 10px; }
-.empty.compact .empty-ico { width: 40px; height: 40px; border-radius: 12px; }
-.empty.compact .empty-ico .icon { width: 20px; height: 20px; }
-.empty.compact h3 { font-size: 14px; }
-
-/* =========================================================
-   Calendar
-   ========================================================= */
-.cal-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
-.cal-head { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
-.cal-month { font-size: 17px; font-weight: 650; letter-spacing: -.02em; min-width: 170px; }
-.cal-head .select { width: auto; min-width: 170px; margin-left: auto; }
-.cal-weekdays, .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
-.cal-weekdays { margin-bottom: 6px; }
-.cal-weekdays span { font-size: 11.5px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: .05em; padding: 0 8px; }
-.cal-cell {
-  position: relative; min-height: 88px; padding: 8px; border-radius: 11px;
-  border: 1px solid var(--border); background: var(--surface);
-  display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left;
-  transition: border-color .15s, background .15s, box-shadow .15s;
-}
-.cal-cell:hover { border-color: var(--border-strong); }
-.cal-num { font-size: 13px; font-weight: 620; font-variant-numeric: tabular-nums; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; margin: -2px 0 0 -2px; }
-.cal-frac { font-size: 11px; font-weight: 600; color: var(--text-2); margin-top: auto; font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; gap: 4px; }
-.cal-frac .icon { width: 12px; height: 12px; }
-.cal-dots { display: flex; gap: 3px; flex-wrap: wrap; }
-.cal-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--hc); }
-.cal-dots em { font-size: 10px; color: var(--text-3); font-style: normal; line-height: 7px; }
-.cal-cell.is-full { background: var(--success-soft); border-color: color-mix(in srgb, var(--success) 30%, transparent); }
-.cal-cell.is-full .cal-frac { color: var(--success); }
-.cal-cell.is-partial { background: var(--warning-soft); border-color: color-mix(in srgb, var(--warning) 30%, transparent); }
-.cal-cell.is-partial .cal-frac { color: var(--warning); }
-.cal-cell.is-missed { background: var(--danger-soft); border-color: color-mix(in srgb, var(--danger) 25%, transparent); }
-.cal-cell.is-missed .cal-frac { color: var(--danger); }
-.cal-cell.is-future { background: var(--surface-2); border-style: dashed; }
-.cal-cell.is-future .cal-frac { color: var(--text-3); }
-.cal-cell.is-none { background: var(--surface-2); }
-.cal-cell.is-outside { opacity: .42; }
-.cal-cell.is-today .cal-num { background: var(--primary); color: #fff; }
-.cal-cell.is-selected { box-shadow: 0 0 0 2px var(--primary); border-color: var(--primary); }
-.legend { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 16px; font-size: 12px; color: var(--text-2); }
-.legend span { display: inline-flex; align-items: center; gap: 6px; }
-.legend i { width: 12px; height: 12px; border-radius: 4px; border: 1px solid; }
-.lg-full { background: var(--success-soft); border-color: var(--success) !important; }
-.lg-partial { background: var(--warning-soft); border-color: var(--warning) !important; }
-.lg-missed { background: var(--danger-soft); border-color: var(--danger) !important; }
-.lg-future { background: var(--surface-2); border-style: dashed !important; border-color: var(--border-strong) !important; }
-.lg-today { background: var(--primary); border-color: var(--primary) !important; border-radius: 50% !important; }
-.day-panel { position: sticky; top: 92px; }
-.day-summary { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); margin-bottom: 14px; }
-.day-summary b { font-size: 20px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.day-summary .meter { flex: 1; }
-.day-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.day-list .habit-row { padding: 9px 10px; }
-.day-note { font-size: 12px; color: var(--text-3); margin-top: 12px; }
-
-/* =========================================================
-   Statistics
-   ========================================================= */
-.kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
-.stats-grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; margin-top: 20px; }
-.stats-grid-main { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; margin-top: 20px; align-items: start; }
-.highlight { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); }
-.highlight + .highlight { margin-top: 10px; }
-.highlight .hl-main { flex: 1; min-width: 0; }
-.highlight .hl-label { font-size: 11.5px; color: var(--text-3); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
-.highlight .hl-name { font-weight: 620; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.highlight .hl-val { font-weight: 700; font-size: 16px; font-variant-numeric: tabular-nums; }
-.table-wrap { overflow-x: auto; margin: 0 -4px; }
-.table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.table th { text-align: left; font-size: 11.5px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: .04em; padding: 0 10px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
-.table td { padding: 11px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; font-variant-numeric: tabular-nums; }
-.table tr:last-child td { border-bottom: 0; }
-.table .num { text-align: right; white-space: nowrap; }
-.table .t-habit { display: flex; align-items: center; gap: 10px; font-weight: 570; min-width: 160px; }
-.table .t-bar { display: flex; align-items: center; gap: 10px; min-width: 150px; }
-.table .t-bar .meter { flex: 1; }
-.table .t-bar b { width: 40px; text-align: right; font-weight: 650; }
-.ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
-.ach { display: flex; gap: 12px; align-items: center; padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); }
-.ach .badge-ico { width: 40px; height: 40px; }
-.ach.locked .badge-ico { background: var(--surface-3); color: var(--text-3); }
-.ach.locked .ach-title { color: var(--text-2); }
-.ach-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.ach-title { font-weight: 620; font-size: 13px; }
-.ach-desc { font-size: 11.5px; color: var(--text-3); }
-.ach .meter { height: 4px; }
-
-/* =========================================================
-   Settings
-   ========================================================= */
-.settings-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
-.set-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid var(--border); }
-.set-row:first-of-type { border-top: 0; padding-top: 0; }
-.set-row .sr-text { min-width: 0; }
-.set-row .sr-title { font-weight: 580; font-size: 13.5px; }
-.set-row .sr-desc { font-size: 12.5px; color: var(--text-3); }
-.set-row .select, .set-row .input { width: 180px; }
-.rem-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--border); }
-.rem-row:first-child { border-top: 0; }
-.rem-row .rr-name { flex: 1; min-width: 0; font-weight: 560; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rem-row .input { width: 120px; height: 34px; }
-.data-actions { display: flex; flex-direction: column; gap: 10px; }
-.data-btn { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); text-align: left; transition: border-color .15s, background .15s; width: 100%; }
-.data-btn:hover { border-color: var(--border-strong); background: var(--surface-2); }
-.data-btn .db-main { flex: 1; }
-.data-btn .db-title { font-weight: 600; font-size: 13.5px; display: block; }
-.data-btn .db-desc { font-size: 12px; color: var(--text-3); display: block; }
-.data-btn.danger .chip-icon { --hc: var(--danger); }
-.data-btn.danger .db-title { color: var(--danger); }
-.data-btn.danger:hover { border-color: color-mix(in srgb, var(--danger) 45%, transparent); background: var(--danger-soft); }
-.shortcut-list { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; font-size: 13px; color: var(--text-2); align-items: center; }
-.note { font-size: 12px; color: var(--text-3); margin-top: 10px; display: flex; gap: 8px; align-items: flex-start; }
-.note .icon { width: 14px; height: 14px; margin-top: 2px; }
-
-/* =========================================================
-   Overlays: modal, toasts, tooltip, notification panel
-   ========================================================= */
-.modal-overlay {
-  position: fixed; inset: 0; z-index: 100; background: var(--scrim);
-  display: flex; align-items: center; justify-content: center; padding: 20px;
-  opacity: 0; transition: opacity .18s;
-}
-.modal-overlay.open { opacity: 1; }
-.modal {
-  width: 100%; max-width: 440px; max-height: calc(100vh - 40px);
-  display: flex; flex-direction: column;
-  background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow-lg);
-  transform: translateY(8px) scale(.98); transition: transform .2s var(--ease);
-}
-.modal.wide { max-width: 600px; }
-.modal-overlay.open .modal { transform: none; }
-.modal > form { display: flex; flex-direction: column; min-height: 0; }
-.modal-head { display: flex; align-items: flex-start; gap: 12px; padding: 20px 20px 0; }
-.modal-head h2 { font-size: 17px; font-weight: 650; letter-spacing: -.02em; }
-.modal-head .modal-sub { font-size: 12.5px; color: var(--text-3); margin-top: 2px; }
-.modal-head .btn-icon { margin-left: auto; margin-top: -4px; margin-right: -6px; }
-.modal-body { padding: 18px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
-.modal-body p { color: var(--text-2); }
-.modal-foot { display: flex; gap: 8px; align-items: center; padding: 14px 20px; border-top: 1px solid var(--border); background: var(--surface-2); border-radius: 0 0 16px 16px; }
-.confirm-ico { width: 40px; height: 40px; border-radius: 12px; flex: none; display: grid; place-items: center; background: var(--primary-soft); color: var(--primary-ink); }
-.confirm-ico.danger { background: var(--danger-soft); color: var(--danger); }
-.icon-picker { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; }
-.color-picker { display: flex; gap: 8px; flex-wrap: wrap; }
-.pick { position: relative; cursor: pointer; }
-.pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.pick .pi { width: 100%; aspect-ratio: 1; min-width: 34px; border-radius: 9px; display: grid; place-items: center; border: 1px solid var(--border); color: var(--text-2); transition: all .15s; }
-.pick .pi .icon { width: 17px; height: 17px; }
-.pick:hover .pi { border-color: var(--border-strong); color: var(--text); }
-.pick input:checked + .pi { background: var(--hc, var(--primary)); border-color: var(--hc, var(--primary)); color: #fff; }
-.pick input:focus-visible + .pi { outline: 2px solid var(--primary); outline-offset: 2px; }
-.swatch { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--sw); color: #fff; border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--border); transition: box-shadow .15s; }
-.swatch .icon { width: 14px; height: 14px; stroke-width: 3; opacity: 0; }
-.pick input:checked + .swatch { box-shadow: 0 0 0 2px var(--sw); }
-.pick input:checked + .swatch .icon { opacity: 1; }
-.pick input:focus-visible + .swatch { outline: 2px solid var(--primary); outline-offset: 3px; }
-.day-picker { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
-.day-picker .pi { width: 44px; height: 34px; aspect-ratio: auto; font-size: 12.5px; font-weight: 600; }
-.freq-extra { margin-top: 10px; display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text-2); }
-.freq-extra .input { width: 80px; }
-.rem-line { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-.rem-line .input { width: 140px; }
-
-.toasts { position: fixed; right: 20px; bottom: 20px; z-index: 200; display: flex; flex-direction: column; gap: 10px; align-items: flex-end; pointer-events: none; }
-.toast {
-  pointer-events: auto; display: flex; align-items: center; gap: 10px;
-  min-width: 260px; max-width: 400px; padding: 11px 10px 11px 14px; border-radius: 12px;
-  background: var(--text); color: var(--bg); box-shadow: var(--shadow-lg); font-size: 13px;
-  animation: toastIn .25s var(--ease);
-}
-[data-theme="dark"] .toast { background: #262b3a; color: var(--text); border: 1px solid var(--border-strong); }
-.toast.leaving { animation: toastOut .2s ease forwards; }
-@keyframes toastIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-@keyframes toastOut { to { opacity: 0; transform: translateX(16px); } }
-.toast-ico { flex: none; display: grid; }
-.toast-ico .icon { width: 18px; height: 18px; }
-.toast-success .toast-ico { color: #4ade80; }
-.toast-error .toast-ico { color: #f87171; }
-.toast-warning .toast-ico { color: #fbbf24; }
-.toast-info .toast-ico { color: #a5b4fc; }
-.toast-achievement .toast-ico { color: #fbbf24; }
-.toast-msg { flex: 1; min-width: 0; }
-.toast-msg strong { display: block; }
-.toast-btn { border: 0; background: rgba(255,255,255,.14); color: inherit; font-weight: 650; font-size: 12.5px; padding: 5px 10px; border-radius: 7px; white-space: nowrap; }
-[data-theme="light"] .toast-btn { background: rgba(255,255,255,.16); }
-.toast-btn:hover { background: rgba(255,255,255,.24); }
-.toast-x { border: 0; background: transparent; color: inherit; opacity: .6; width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; padding: 0; }
-.toast-x:hover { opacity: 1; background: rgba(255,255,255,.1); }
-.toast-x .icon { width: 14px; height: 14px; }
-
-.tooltip {
-  position: fixed; z-index: 300; pointer-events: none; max-width: 260px;
-  padding: 6px 9px; border-radius: 8px; font-size: 12px; line-height: 1.4;
-  background: var(--text); color: var(--bg); box-shadow: var(--shadow);
-  opacity: 0; transform: translateY(2px); transition: opacity .1s, transform .1s;
-}
-[data-theme="dark"] .tooltip { background: #2a3040; color: var(--text); border: 1px solid var(--border-strong); }
-.tooltip.show { opacity: 1; transform: none; }
-
-.bell-panel {
-  position: absolute; right: 0; top: calc(100% + 10px); width: 340px; z-index: 60;
-  background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow-lg);
-  overflow: hidden;
-}
-.bp-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 10px; }
-.bp-head h3 { font-size: 14px; font-weight: 650; }
-.bp-section { padding: 6px 16px 12px; }
-.bp-section + .bp-section { border-top: 1px solid var(--border); padding-top: 12px; }
-.bp-label { font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: .05em; color: var(--text-3); margin-bottom: 8px; }
-.bp-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; max-height: 260px; overflow-y: auto; }
-.bp-item { display: flex; gap: 10px; align-items: flex-start; font-size: 12.5px; }
-.bp-item .bp-ico { width: 28px; height: 28px; border-radius: 8px; flex: none; display: grid; place-items: center; background: var(--surface-3); color: var(--text-2); }
-.bp-item .bp-ico .icon { width: 15px; height: 15px; }
-.bp-item.kind-achievement .bp-ico { background: var(--warning-soft); color: var(--warning); }
-.bp-item.kind-reminder .bp-ico { background: var(--primary-soft); color: var(--primary-ink); }
-.bp-item .bp-main { flex: 1; min-width: 0; }
-.bp-item .bp-title { font-weight: 600; color: var(--text); }
-.bp-item .bp-body { color: var(--text-2); }
-.bp-item .bp-time { color: var(--text-3); font-size: 11.5px; }
-.bp-item.unread .bp-title::after { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--primary); margin-left: 6px; vertical-align: middle; }
-.bp-empty { font-size: 12.5px; color: var(--text-3); }
-.bp-foot { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; border-top: 1px solid var(--border); background: var(--surface-2); font-size: 12.5px; }
-
-/* =========================================================
-   Responsive
-   ========================================================= */
-@media (max-width: 1360px) {
-  .stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .dash-cols, .cal-layout, .stats-grid-main { grid-template-columns: minmax(0, 1fr) 300px; }
-}
-@media (max-width: 1140px) {
-  .dash-cols, .cal-layout, .stats-grid-main { grid-template-columns: minmax(0, 1fr); }
-  .dash-side { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
-  .day-panel { position: static; }
-  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .settings-grid { grid-template-columns: minmax(0, 1fr); }
-}
-@media (max-width: 960px) {
-  .sidebar { position: fixed; left: 0; top: 0; bottom: 0; transform: translateX(-100%); transition: transform .25s var(--ease); box-shadow: var(--shadow-lg); }
-  .app.sidebar-open .sidebar { transform: none; }
-  .app.sidebar-open .scrim { display: block; position: fixed; inset: 0; background: var(--scrim); z-index: 45; }
-  .btn-icon.sidebar-close, .btn-icon.menu-btn { display: inline-grid; }
-  .search { width: 220px; }
-}
-@media (max-width: 760px) {
-  .topbar { flex-wrap: wrap; padding: 12px 16px; gap: 10px; }
-  .topbar-actions { margin-left: auto; }
-  .topbar > .search { order: 10; width: 100%; flex-basis: 100%; margin-left: 0; }
-  .search kbd { display: none; }
-  .topbar .search-slot { order: 10; flex-basis: 100%; }
-  .btn-label { display: none; }
-  .add-btn { width: 38px; padding: 0; }
-  .content { padding: 18px 16px 48px; }
-  .banner { margin: 12px 16px 0; }
-  .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .stat-grid > :last-child { grid-column: 1 / -1; }
-  .kpi-grid { gap: 12px; }
-  .stats-grid-2 { grid-template-columns: minmax(0, 1fr); }
-  .grid-2 { grid-template-columns: 1fr; }
-  .summary-row { grid-template-columns: minmax(0, 130px) minmax(0, 1fr) 44px; gap: 10px; }
-  .cal-cell { min-height: 54px; padding: 6px; }
-  .cal-dots { display: none; }
-  .cal-frac .lbl { display: none; }
-  .icon-picker { grid-template-columns: repeat(5, 1fr); }
-  .toasts { left: 16px; right: 16px; bottom: 16px; align-items: stretch; }
-  .toast { max-width: none; }
-  .bell-panel { position: fixed; left: 12px; right: 12px; top: 64px; width: auto; }
-  .card { padding: 16px; }
-  .set-row { flex-wrap: wrap; }
-  .hr-edit { opacity: 1; }
-}
-@media (max-width: 420px) {
-  .greeting h1 { font-size: 16px; }
-  .cal-weekdays span { padding: 0 2px; font-size: 10px; }
-  .cal-cell { min-height: 46px; }
-  .cal-frac { display: none; }
-  .modal-overlay { padding: 10px; align-items: flex-end; }
-}
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
-}
-@media (forced-colors: active) {
-  .check[aria-pressed="true"], .bc-bar, .meter > span { forced-color-adjust: none; }
-}
-</style>
-</head>
-<body>
-<noscript><p style="padding:24px">HabitFlow needs JavaScript enabled to run.</p></noscript>
-<div class="app" id="app">
-  <aside class="sidebar" id="sidebar" aria-label="Sidebar">
-    <div class="brand">
-      <div class="brand-mark" aria-hidden="true" data-icon="check"></div>
-      <div>
-        <div class="brand-name">HabitFlow</div>
-        <div class="brand-tag">Small habits. Big transformations.</div>
-      </div>
-      <button type="button" class="btn-icon sidebar-close" data-action="close-sidebar" aria-label="Close menu" data-icon="x"></button>
-    </div>
-    <div class="nav-label" id="nav-label">Menu</div>
-    <nav class="nav" aria-labelledby="nav-label">
-      <a href="#/dashboard" class="nav-item" data-view="dashboard"><span data-icon="dashboard"></span><span>Dashboard</span></a>
-      <a href="#/habits" class="nav-item" data-view="habits"><span data-icon="habits"></span><span>My Habits</span><span class="nav-count" id="nav-count-habits"></span></a>
-      <a href="#/calendar" class="nav-item" data-view="calendar"><span data-icon="calendar"></span><span>Calendar</span></a>
-      <a href="#/stats" class="nav-item" data-view="stats"><span data-icon="chart"></span><span>Statistics</span></a>
-      <a href="#/settings" class="nav-item" data-view="settings"><span data-icon="settings"></span><span>Settings</span></a>
-    </nav>
-    <div class="sidebar-foot">
-      <div class="motto" id="motto"></div>
-      <button type="button" class="theme-toggle" id="theme-toggle" role="switch" aria-checked="false" data-action="theme-toggle">
-        <span id="theme-toggle-icon"></span><span>Dark mode</span><span class="mini-switch" aria-hidden="true"></span>
-      </button>
-      <a href="#/settings" class="profile" id="profile" aria-label="Profile and settings"></a>
-    </div>
-  </aside>
-  <div class="scrim" data-action="close-sidebar"></div>
-
-  <div class="main">
-    <header class="topbar">
-      <button type="button" class="btn-icon menu-btn" data-action="open-sidebar" aria-label="Open menu" aria-controls="sidebar" data-icon="menu"></button>
-      <div class="greeting">
-        <h1 id="greeting">Welcome back</h1>
-        <p id="today-label"></p>
-      </div>
-      <div class="topbar-actions">
-        <div class="bell-wrap">
-          <button type="button" class="btn-icon outlined" id="bell-btn" data-action="bell" aria-haspopup="dialog" aria-expanded="false" aria-controls="bell-panel" aria-label="Notifications">
-            <span data-icon="bell"></span><span class="bell-badge" id="bell-badge" hidden></span>
-          </button>
-          <div class="bell-panel" id="bell-panel" role="dialog" aria-label="Notifications" hidden></div>
-        </div>
-        <button type="button" class="btn btn-primary add-btn" data-action="add-habit" aria-label="Add new habit"><span data-icon="plus"></span><span class="btn-label">New habit</span></button>
-      </div>
-      <label class="search" for="global-search">
-        <span data-icon="search"></span>
-        <input id="global-search" type="search" placeholder="Search habits…" autocomplete="off" spellcheck="false" aria-label="Search habits by name">
-        <kbd aria-hidden="true">/</kbd>
-      </label>
-    </header>
-    <div class="banner" id="storage-banner" role="alert" hidden><span data-icon="alert"></span><span id="storage-banner-text"></span></div>
-    <main class="content" id="view" tabindex="-1" aria-live="off"></main>
-  </div>
-</div>
-<div id="modal-root"></div>
-<div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
-<div class="tooltip" id="tooltip" role="tooltip"></div>
-<script>
+/* HabitFlow — application script. Talks to the FastAPI backend (see backend/). */
 (() => {
 'use strict';
 
 /* =========================================================
    1. Constants
    ========================================================= */
-const STORAGE_KEY = 'habitflow:data';
-const BACKUP_KEY = 'habitflow:corrupt-backup';
-const SCHEMA_VERSION = 1;
+const THEME_CACHE_KEY = 'habitflow:theme';
 const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
 const DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const DAY_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -940,6 +66,10 @@ const ICONS = {
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
   palette: '<circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2a10 10 0 0 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.3A5.7 5.7 0 0 0 22 9.7C22 5.4 17.5 2 12 2z"/>',
   database: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5M3 12c0 1.7 4 3 9 3s9-1.3 9-3"/>',
+  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>',
+  monitor: '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
   // Habit icons
   activity: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
   dumbbell: '<path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/>',
@@ -1016,10 +146,8 @@ const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
 const pctOf = (a, b) => (b ? Math.round((a / b) * 100) : 0);
 const plural = (n, word, many = word + 's') => `${n.toLocaleString()} ${n === 1 ? word : many}`;
 const uid = () => 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-const isSafeId = id => typeof id === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(id) && !['__proto__', 'constructor', 'prototype'].includes(id);
 const isValidTime = t => typeof t === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(t);
 const timeToMinutes = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
-const isValidISO = s => typeof s === 'string' && s.length < 40 && !Number.isNaN(Date.parse(s));
 const cleanText = (v, max) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max) : '');
 
 /* Per-render memo cache: cleared whenever state changes or we re-render. */
@@ -1064,220 +192,120 @@ function relTime(iso) {
   return diffDays(k, todayKey()) === 1 ? 'Yesterday' : fmtShort(k);
 }
 
-/* Deterministic PRNG for reproducible sample data */
-function mulberry32(seed) {
-  return () => {
-    seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
 /* =========================================================
-   4. State: defaults, validation/normalization, persistence
+   4. Server API client & in-memory store
+   All data lives in SQLite on the server. The browser keeps a copy for rendering
+   and talks to the FastAPI backend through this small client.
    ========================================================= */
-const defaultSettings = () => ({ theme: 'system', weekStart: 1, notifyInApp: true, notifyBrowser: false });
-const defaultState = () => ({
-  version: SCHEMA_VERSION,
-  seeded: true,
-  profile: { name: 'Alex' },
-  settings: defaultSettings(),
-  habits: [],
-  completions: {},   // { [habitId]: { 'YYYY-MM-DD': completedAtISO } }
-  achievements: {},  // { [achievementId]: unlockedAtISO }
-  inbox: [],         // in-app notifications
-  reminderLog: { date: '', fired: [] },
-});
-
-const CATEGORY_BY_LABEL = new Map(CATEGORIES.map(c => [c.label.toLowerCase(), c.id]));
-
-/** Validates one habit record. Returns a clean habit or null if unusable. */
-function sanitizeHabit(raw) {
-  if (!raw || typeof raw !== 'object') return null;
-  const name = cleanText(raw.name, 60);
-  if (!name || !isSafeId(raw.id)) return null;
-  let category = typeof raw.category === 'string' ? raw.category : 'custom';
-  if (!CATEGORY_IDS.has(category)) category = CATEGORY_BY_LABEL.get(category.toLowerCase()) || 'custom';
-  let frequency = ['daily', 'specific', 'weekly'].includes(raw.frequency) ? raw.frequency : 'daily';
-  const scheduledDays = Array.isArray(raw.scheduledDays)
-    ? [...new Set(raw.scheduledDays.map(Number).filter(d => Number.isInteger(d) && d >= 0 && d <= 6))].sort()
-    : [];
-  if (frequency === 'specific' && !scheduledDays.length) frequency = 'daily';
-  const tpw = parseInt(raw.timesPerWeek, 10);
-  const createdAt = isValidISO(raw.createdAt) ? new Date(raw.createdAt).toISOString() : new Date().toISOString();
-  const reminderTime = isValidTime(raw.reminderTime) ? raw.reminderTime : '08:00';
-  return {
-    id: raw.id,
-    name,
-    description: cleanText(raw.description, 200),
-    category,
-    customCategory: category === 'custom' ? cleanText(raw.customCategory, 30) : '',
-    icon: HABIT_ICONS.includes(raw.icon) ? raw.icon : 'target',
-    color: typeof raw.color === 'string' && /^#[0-9a-f]{6}$/i.test(raw.color) ? raw.color.toLowerCase() : COLORS[0],
-    frequency,
-    scheduledDays: frequency === 'specific' ? scheduledDays : [],
-    timesPerWeek: Number.isInteger(tpw) && tpw >= 1 && tpw <= 7 ? tpw : 3,
-    target: cleanText(raw.target, 40),
-    reminderEnabled: !!raw.reminderEnabled && isValidTime(raw.reminderTime),
-    reminderTime,
-    createdAt,
-    startDate: isValidKey(raw.startDate) ? raw.startDate : toKey(new Date(createdAt)),
-    archived: !!raw.archived,
-  };
+class ApiError extends Error {
+  constructor(message, status, data) { super(message); this.status = status; this.data = data; }
 }
 
-/**
- * Normalizes stored or imported data into a valid state object.
- * Throws an Error with a user-friendly message when the data is unusable.
- * Accepts completions either as an array of {habitId,date,completed,completedAt}
- * or as a { habitId: { date: completedAt } } map.
- */
-function normalizeState(obj) {
-  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) throw new Error("This file doesn't look like a HabitFlow backup.");
-  if (!Array.isArray(obj.habits)) throw new Error('No habit list was found in this data.');
-  const today = todayKey();
-  const report = { skipped: 0, completions: 0, invalidCompletions: 0 };
-  const st = defaultState();
-  const ids = new Set();
-  for (const raw of obj.habits) {
-    const h = sanitizeHabit(raw);
-    if (!h || ids.has(h.id)) { report.skipped++; continue; }
-    ids.add(h.id);
-    st.habits.push(h);
-  }
-  const add = (hid, date, at) => {
-    if (!ids.has(hid) || !isValidKey(date) || date > today) { report.invalidCompletions++; return; }
-    if (!st.completions[hid]) st.completions[hid] = {};
-    if (!st.completions[hid][date]) report.completions++;
-    st.completions[hid][date] = isValidISO(at) ? new Date(at).toISOString() : parseKey(date).toISOString();
-  };
-  if (Array.isArray(obj.completions)) {
-    for (const c of obj.completions) {
-      if (!c || typeof c !== 'object') { report.invalidCompletions++; continue; }
-      if (c.completed === false) continue;
-      add(String(c.habitId), String(c.date), c.completedAt);
+const Api = (() => {
+  let csrf = '';
+  async function request(method, url, body) {
+    const opts = { method, credentials: 'same-origin', headers: { Accept: 'application/json' } };
+    if (method !== 'GET') opts.headers['X-CSRF-Token'] = csrf;
+    if (body !== undefined) {
+      opts.headers['Content-Type'] = 'application/json';
+      opts.body = typeof body === 'string' ? body : JSON.stringify(body);
     }
-  } else if (obj.completions && typeof obj.completions === 'object') {
-    for (const [hid, days] of Object.entries(obj.completions)) {
-      if (!days || typeof days !== 'object') continue;
-      for (const [d, at] of Object.entries(days)) if (at) add(hid, d, at);
+    let res;
+    try { res = await fetch(url, opts); }
+    catch (e) {
+      setOffline(true);
+      throw new ApiError("Can't reach the HabitFlow server. Check your connection and try again.", 0);
     }
-  }
-  const s = obj.settings && typeof obj.settings === 'object' ? obj.settings : {};
-  st.settings = {
-    theme: ['light', 'dark', 'system'].includes(s.theme) ? s.theme : 'system',
-    weekStart: [0, 1, 6].includes(s.weekStart) ? s.weekStart : 1,
-    notifyInApp: s.notifyInApp !== false,
-    notifyBrowser: !!s.notifyBrowser,
-  };
-  st.profile.name = cleanText(obj.profile && obj.profile.name, 40) || 'Alex';
-  if (obj.achievements && typeof obj.achievements === 'object') {
-    for (const [id, at] of Object.entries(obj.achievements)) if (ACHIEVEMENT_IDS.has(id) && isValidISO(at)) st.achievements[id] = at;
-  }
-  if (Array.isArray(obj.inbox)) {
-    st.inbox = obj.inbox.filter(n => n && typeof n === 'object' && isValidISO(n.at)).slice(0, 30).map(n => ({
-      id: isSafeId(n.id) ? n.id : uid(),
-      kind: ['reminder', 'achievement', 'info'].includes(n.kind) ? n.kind : 'info',
-      title: cleanText(n.title, 80), body: cleanText(n.body, 160), at: n.at, read: !!n.read,
-      habitId: isSafeId(n.habitId) ? n.habitId : null,
-    }));
-  }
-  const rl = obj.reminderLog;
-  if (rl && isValidKey(rl.date) && Array.isArray(rl.fired)) st.reminderLog = { date: rl.date, fired: rl.fired.filter(isSafeId) };
-  return { state: st, report };
-}
-
-/** Builds first-launch state with realistic, deterministic 30-day history. */
-function buildSampleState(keep) {
-  const st = defaultState();
-  if (keep) { st.settings = { ...keep.settings }; st.profile = { ...keep.profile }; }
-  const today = todayKey();
-  const startDate = addDays(today, -30);
-  const created = parseKey(startDate); created.setHours(9, 0, 0, 0);
-  const rand = mulberry32(0x5eed2026);
-  const defs = [
-    { id: 'sample-exercise', name: 'Morning Exercise', target: '30 minutes', category: 'health', icon: 'dumbbell', color: '#10b981', description: 'Get moving first thing — a run, a workout or a yoga flow.', rate: 0.8, streak: 6, today: true, hour: 6.6, reminder: '07:00' },
-    { id: 'sample-reading', name: 'Read a Book', target: '20 minutes', category: 'learning', icon: 'book', color: '#6366f1', description: 'Read anything that teaches or inspires you.', rate: 0.86, streak: 9, today: false, hour: 21.2, reminder: '21:00' },
-    { id: 'sample-meditation', name: 'Meditation', target: '15 minutes', category: 'meditation', icon: 'leaf', color: '#8b5cf6', description: 'Sit quietly and focus on your breath.', rate: 0.74, streak: 4, today: true, hour: 7.5, reminder: '07:30' },
-    { id: 'sample-water', name: 'Drink Water', target: '8 glasses', category: 'health', icon: 'droplet', color: '#3b82f6', description: 'Stay hydrated through the day.', rate: 0.92, streak: 12, today: true, hour: 17.5, reminder: null },
-    { id: 'sample-python', name: 'Learn Python', target: '1 hour', category: 'learning', icon: 'code', color: '#f59e0b', description: 'Work through a course chapter or a small project.', rate: 0.72, streak: 5, today: false, hour: 19.6, reminder: '19:00', days: [1, 2, 3, 4, 5] },
-    { id: 'sample-sleep', name: 'Sleep Early', target: 'Before 11 PM', category: 'lifestyle', icon: 'moon', color: '#ec4899', description: 'Lights out before 11 PM for better recovery.', rate: 0.62, streak: 2, today: false, hour: 22.6, reminder: '22:15' },
-  ];
-  const now = Date.now();
-  for (const d of defs) {
-    const h = sanitizeHabit({
-      id: d.id, name: d.name, description: d.description, category: d.category, icon: d.icon, color: d.color,
-      frequency: d.days ? 'specific' : 'daily', scheduledDays: d.days || [], target: d.target,
-      reminderEnabled: !!d.reminder, reminderTime: d.reminder || '08:00', createdAt: created.toISOString(), startDate,
-    });
-    st.habits.push(h);
-    const comp = {};
-    for (let off = 30; off >= 0; off--) {
-      const k = addDays(today, -off);
-      const r = rand(), jitter = rand(); // always consume two numbers: keeps output deterministic
-      if (!isScheduledOn(h, k)) continue;
-      let done;
-      if (off === 0) done = d.today;
-      else if (off <= d.streak) done = true;
-      else if (off === d.streak + 1) done = false;
-      else done = r < d.rate;
-      if (!done) continue;
-      const at = parseKey(k);
-      at.setHours(0, Math.round(d.hour * 60 + (jitter - 0.5) * 50), 0, 0);
-      comp[k] = new Date(Math.min(at.getTime(), now)).toISOString();
+    setOffline(false);
+    let data = null;
+    try { data = await res.json(); } catch (e) { /* empty or non-JSON body */ }
+    if (res.status === 401) {
+      sessionExpired();
+      throw new ApiError((data && data.detail) || 'Please sign in again.', 401, data);
     }
-    st.completions[h.id] = comp;
-  }
-  return st;
-}
-
-/* Persistence layer: the only place that touches LocalStorage. */
-const Store = (() => {
-  let state = null;
-  let storageOK = true;
-  let saveWarned = false;
-  function load() {
-    let raw = null;
-    try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) { storageOK = false; }
-    if (raw) {
-      try {
-        state = normalizeState(JSON.parse(raw)).state;
-        return 'loaded';
-      } catch (e) {
-        try { localStorage.setItem(BACKUP_KEY, raw); } catch (_) { /* ignore */ }
-        state = buildSampleState();
-        save();
-        return 'recovered';
-      }
+    if (!res.ok) {
+      const msg = data && typeof data.detail === 'string' ? data.detail : `Request failed (${res.status}).`;
+      throw new ApiError(msg, res.status, data);
     }
-    state = buildSampleState();
-    save();
-    return 'seeded';
-  }
-  function save() {
-    if (!storageOK) return false;
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      saveWarned = false;
-      return true;
-    } catch (e) {
-      if (!saveWarned) {
-        saveWarned = true;
-        toast('Could not save your changes. Browser storage may be full or blocked.', 'error', { duration: 7000 });
-      }
-      return false;
-    }
+    return data;
   }
   return {
-    get: () => state,
-    replace(next) { state = next; },
-    load, save,
-    persistent: () => storageOK,
-    bytes() { try { return (localStorage.getItem(STORAGE_KEY) || '').length * 2; } catch (e) { return 0; } },
+    setCsrf(t) { csrf = t || ''; },
+    get: url => request('GET', url),
+    post: (url, body = {}) => request('POST', url, body),
+    put: (url, body = {}) => request('PUT', url, body),
+    patch: (url, body = {}) => request('PATCH', url, body),
+    del: url => request('DELETE', url),
   };
 })();
+
+let offline = false;
+function setOffline(v) {
+  if (offline === v) return;
+  offline = v;
+  const banner = $('#storage-banner');
+  if (!banner) return;
+  banner.hidden = !v;
+  $('#storage-banner-text').textContent = "Can't reach the HabitFlow server. Changes may not be saved until the connection is back.";
+}
+
+let redirecting = false;
+function sessionExpired() {
+  if (redirecting) return;
+  redirecting = true;
+  toast('Your session has ended. Redirecting to sign in…', 'warning');
+  setTimeout(() => { location.href = '/login'; }, 1200);
+}
+
+/** The signed-in user's data, loaded from GET /api/state. */
+const Store = (() => {
+  let state = null;
+  let loadedAt = 0;
+  async function load() {
+    const data = await Api.get('/api/state');
+    Api.setCsrf(data.csrfToken);
+    state = {
+      user: data.user,
+      profile: { name: data.user.name },
+      settings: data.settings,
+      habits: data.habits || [],
+      completions: data.completions || {},
+      achievements: data.achievements || {},
+      inbox: data.inbox || [],
+      reminderLog: loadReminderLog(data.user.id),
+    };
+    loadedAt = Date.now();
+    cacheTheme();
+    return state;
+  }
+  return { get: () => state, load, age: () => Date.now() - loadedAt };
+})();
 const S = () => Store.get();
+
+/* Which reminders already fired today is device-specific, so that stays in this browser. */
+const reminderKey = id => `habitflow:reminders:${id}`;
+function loadReminderLog(userId) {
+  try {
+    const v = JSON.parse(localStorage.getItem(reminderKey(userId)) || 'null');
+    if (v && isValidKey(v.date) && Array.isArray(v.fired)) return v;
+  } catch (e) { /* storage unavailable */ }
+  return { date: '', fired: [] };
+}
+function saveReminderLog() {
+  try { localStorage.setItem(reminderKey(S().user.id), JSON.stringify(S().reminderLog)); } catch (e) { /* reminders may repeat */ }
+}
+/* The theme is cached locally so pages can apply it before the first paint (see theme.js). */
+function cacheTheme() { try { localStorage.setItem(THEME_CACHE_KEY, S().settings.theme); } catch (e) { /* ignore */ } }
+
+/** Browser-local date and timezone offset, sent with requests that create dated records. */
+const clientDay = () => ({ today: todayKey(), tzOffset: new Date().getTimezoneOffset() });
+/** The habit fields the server accepts. */
+const habitPayload = h => ({
+  name: h.name, description: h.description, category: h.category, customCategory: h.customCategory,
+  icon: h.icon, color: h.color, frequency: h.frequency, scheduledDays: h.scheduledDays,
+  timesPerWeek: h.timesPerWeek, target: h.target, reminderEnabled: h.reminderEnabled, reminderTime: h.reminderTime,
+});
+const apiFail = e => { if (e.status !== 401) toast(e.message, 'error', { duration: 6000 }); };
 
 /* =========================================================
    5. Domain logic: schedules, streaks, statistics
@@ -1465,12 +493,17 @@ function achievementProgress(a) {
   const v = computeSummary()[a.metric] || 0;
   return { value: Math.min(v, a.goal), goal: a.goal, done: v >= a.goal };
 }
-/** Unlocks newly earned achievements; returns the list of new ones. */
+/** Unlocks newly earned achievements and saves them to the server. */
 function evaluateAchievements(silent) {
   const st = S(), fresh = [];
   for (const a of ACHIEVEMENTS) {
     if (st.achievements[a.id]) continue;
     if (achievementProgress(a).done) { st.achievements[a.id] = new Date().toISOString(); fresh.push(a); }
+  }
+  if (fresh.length) {
+    Api.post('/api/achievements', { ids: fresh.map(a => a.id) })
+      .then(map => { Object.assign(st.achievements, map); })
+      .catch(() => { /* kept locally; re-sent the next time data is loaded */ });
   }
   if (!silent) {
     for (const a of fresh) {
@@ -1480,10 +513,15 @@ function evaluateAchievements(silent) {
   }
   return fresh;
 }
+/** Adds an in-app notification locally and stores it on the server. */
 function pushInbox(kind, title, body, habitId = null) {
   const st = S();
-  st.inbox.unshift({ id: uid(), kind, title: cleanText(title, 80), body: cleanText(body, 160), at: new Date().toISOString(), read: false, habitId });
+  const item = { id: uid(), kind, title: cleanText(title, 80), body: cleanText(body, 160), at: new Date().toISOString(), read: false, habitId };
+  st.inbox.unshift(item);
   st.inbox = st.inbox.slice(0, 30);
+  Api.post('/api/notifications', { kind, title: item.title, body: item.body, habitId })
+    .then(saved => { Object.assign(item, saved); })
+    .catch(() => { /* stays local for this session */ });
 }
 
 /* =========================================================
@@ -2220,20 +1258,22 @@ function renderSettings() {
     unsupported: html`<span class="status-pill pill-neutral">Unsupported</span>`,
   }[perm];
   const active = activeHabits();
-  const kb = Math.max(1, Math.round(Store.bytes() / 1024));
-  return html`${pageHead('Settings', 'Personalize HabitFlow and manage your data.')}
+  const since = st.user.createdAt ? fmtDate(toKey(new Date(st.user.createdAt)), { month: 'long', day: 'numeric', year: 'numeric' }) : '';
+  return html`${pageHead('Settings', 'Personalize HabitFlow, manage your data and keep your account secure.')}
     <div class="settings-grid">
       <div class="stack">
         <section class="card" aria-labelledby="set-profile">
           <div class="card-head"><div><h3 class="card-title" id="set-profile">${icon('user')}Profile</h3><p class="card-sub">Shown in the sidebar and greeting</p></div></div>
           <div class="set-row"><div class="sr-text"><label class="sr-title" for="profile-name">Display name</label><div class="sr-desc">Up to 40 characters</div></div>
             <input class="input" id="profile-name" maxlength="40" value="${st.profile.name}" autocomplete="nickname"></div>
+          <div class="set-row"><div class="sr-text"><div class="sr-title">Email</div><div class="sr-desc">Used to sign in${since ? ` · member since ${since}` : ''}</div></div>
+            <span class="account-email">${st.user.email}</span></div>
         </section>
         <section class="card" aria-labelledby="set-appearance">
           <div class="card-head"><div><h3 class="card-title" id="set-appearance">${icon('palette')}Appearance & calendar</h3><p class="card-sub">Theme preference and week layout</p></div></div>
           <div class="set-row"><div class="sr-text"><div class="sr-title" id="theme-label">Theme</div><div class="sr-desc">“System” follows your device setting</div></div>
             <div class="segmented" role="radiogroup" aria-labelledby="theme-label">
-              ${[['light', 'Light', 'sun'], ['dark', 'Dark', 'moon'], ['system', 'System', 'settings']].map(([v, l, ic]) =>
+              ${[['light', 'Light', 'sun'], ['dark', 'Dark', 'moon'], ['system', 'System', 'monitor']].map(([v, l, ic]) =>
                 html`<label>${icon(ic)}<input type="radio" name="theme-pref" value="${v}" ${set.theme === v ? 'checked' : ''}>${l}</label>`)}
             </div></div>
           <div class="set-row"><div class="sr-text"><label class="sr-title" for="week-start">Week starts on</label><div class="sr-desc">Used by the calendar, weekly goals and charts</div></div>
@@ -2244,16 +1284,14 @@ function renderSettings() {
           <div class="set-row"><div class="sr-text"><div class="sr-title">In-app reminders</div><div class="sr-desc">Show a reminder inside HabitFlow while it is open</div></div>
             <label class="switch"><input type="checkbox" role="switch" id="notify-inapp" ${set.notifyInApp ? 'checked' : ''} aria-label="In-app reminders"><span class="switch-track"></span></label></div>
           <div class="set-row"><div class="sr-text"><div class="sr-title">Browser notifications ${permPill}</div>
-            <div class="sr-desc">${perm === 'denied' ? 'Blocked by your browser. Allow notifications for this page in your browser settings, then try again.'
+            <div class="sr-desc">${perm === 'denied' ? 'Blocked by your browser. Allow notifications for this site in your browser settings, then try again.'
               : perm === 'unsupported' ? 'This browser does not support notifications.'
               : 'System notifications while this tab is open. Your browser will ask for permission.'}</div></div>
             <label class="switch"><input type="checkbox" role="switch" id="notify-browser" ${browserOn ? 'checked' : ''} ${perm === 'unsupported' ? 'disabled' : ''} aria-label="Browser notifications"><span class="switch-track"></span></label></div>
           ${browserOn ? html`<div class="set-row"><div class="sr-text"><div class="sr-title">Test</div><div class="sr-desc">Send a sample notification now</div></div>
             <button type="button" class="btn btn-secondary btn-sm" data-action="test-notification">${icon('bell')}Send test</button></div>` : ''}
-          <p class="note">${icon('info')}<span>Reminders fire while HabitFlow is open in a tab. Some browsers only allow notifications on localhost or HTTPS pages, not files opened directly.</span></p>
+          <p class="note">${icon('info')}<span>Reminders fire while HabitFlow is open in a tab. Browsers only allow notifications on secure origins such as localhost or HTTPS.</span></p>
         </section>
-      </div>
-      <div class="stack">
         <section class="card" aria-labelledby="set-rem">
           <div class="card-head"><div><h3 class="card-title" id="set-rem">${icon('clock')}Habit reminders</h3><p class="card-sub">Turn reminders on and set their time</p></div></div>
           ${active.length ? html`<div>${active.map(h => html`<div class="rem-row" style="--hc:${h.color}">
@@ -2264,13 +1302,26 @@ function renderSettings() {
             </div>`)}</div>`
             : html`<p class="muted">No active habits yet.</p>`}
         </section>
+      </div>
+      <div class="stack">
+        <section class="card" aria-labelledby="set-account">
+          <div class="card-head"><div><h3 class="card-title" id="set-account">${icon('shield')}Account & security</h3><p class="card-sub">Signed in as ${st.user.email}</p></div></div>
+          <div class="set-row"><div class="sr-text"><div class="sr-title">Password</div><div class="sr-desc">Changing it signs you out on all other devices</div></div>
+            <button type="button" class="btn btn-secondary btn-sm" data-action="change-password">${icon('lock')}Change password</button></div>
+          <div class="set-row"><div class="sr-text"><div class="sr-title">Other sessions</div><div class="sr-desc">Sign out of HabitFlow everywhere except this browser</div></div>
+            <button type="button" class="btn btn-secondary btn-sm" data-action="logout-others">${icon('monitor')}Sign out others</button></div>
+          <div class="set-row"><div class="sr-text"><div class="sr-title">Sign out</div><div class="sr-desc">End your session in this browser</div></div>
+            <button type="button" class="btn btn-secondary btn-sm" data-action="logout">${icon('logout')}Sign out</button></div>
+          <div class="set-row"><div class="sr-text"><div class="sr-title danger-label">Delete account</div><div class="sr-desc">Permanently delete your account and all of its data</div></div>
+            <button type="button" class="btn btn-danger-soft btn-sm" data-action="delete-account">${icon('trash')}Delete account</button></div>
+        </section>
         <section class="card" aria-labelledby="set-data">
-          <div class="card-head"><div><h3 class="card-title" id="set-data">${icon('database')}Data</h3><p class="card-sub">${Store.persistent() ? `Stored locally in this browser · about ${kb} KB` : 'Browser storage is unavailable — changes will not persist'}</p></div></div>
+          <div class="card-head"><div><h3 class="card-title" id="set-data">${icon('database')}Data</h3><p class="card-sub">Saved to your account on the HabitFlow server</p></div></div>
           <div class="data-actions">
             <button type="button" class="data-btn" data-action="export"><span class="chip-icon sm">${icon('download')}</span><span class="db-main"><span class="db-title">Export data</span><span class="db-desc">Download a JSON backup of habits, history and settings</span></span></button>
             <button type="button" class="data-btn" data-action="import"><span class="chip-icon sm">${icon('upload')}</span><span class="db-main"><span class="db-title">Import data</span><span class="db-desc">Restore from a previously exported JSON file</span></span></button>
             <button type="button" class="data-btn" data-action="restore-sample"><span class="chip-icon sm">${icon('refresh')}</span><span class="db-main"><span class="db-title">Load sample data</span><span class="db-desc">Replace your habits with the demo set and 30 days of history</span></span></button>
-            <button type="button" class="data-btn danger" data-action="reset"><span class="chip-icon sm">${icon('trash')}</span><span class="db-main"><span class="db-title">Reset all data</span><span class="db-desc">Permanently delete all habits, history and achievements</span></span></button>
+            <button type="button" class="data-btn danger" data-action="reset"><span class="chip-icon sm">${icon('trash')}</span><span class="db-main"><span class="db-title">Reset all data</span><span class="db-desc">Delete all habits, history and achievements (your account stays)</span></span></button>
           </div>
           <input type="file" id="import-file" accept="application/json,.json" hidden>
         </section>
@@ -2361,6 +1412,33 @@ function syncHabitForm(form, target) {
   if (target.name === 'icon') setHTML($('#form-preview', form), icon(target.value));
 }
 
+/** Shows field errors inside a form; returns true when there were errors. */
+function showFormErrors(form, errors) {
+  form.querySelectorAll('[data-error-for]').forEach(el => { el.textContent = errors[el.dataset.errorFor] || ''; });
+  form.querySelectorAll('[aria-invalid]').forEach(el => el.setAttribute('aria-invalid', 'false'));
+  for (const key of Object.keys(errors)) {
+    const el = form.elements[key];
+    if (el && el.setAttribute) el.setAttribute('aria-invalid', 'true');
+  }
+  const firstBad = Object.keys(errors)[0];
+  if (!firstBad) return false;
+  const el = firstBad === 'days' ? form.querySelector('input[name="days"]') : form.elements[firstBad];
+  if (el && el.focus) el.focus();
+  return true;
+}
+
+/** Runs an async form submission with the submit button disabled. */
+async function withBusyForm(form, fn) {
+  if (form.dataset.busy) return;
+  const btn = form.querySelector('[type="submit"]');
+  form.dataset.busy = '1';
+  if (btn) btn.disabled = true;
+  try { await fn(); } finally {
+    delete form.dataset.busy;
+    if (btn && btn.isConnected) btn.disabled = false;
+  }
+}
+
 function handleHabitSubmit(form) {
   const st = S(), fd = new FormData(form), editingId = form.dataset.id || null;
   const errors = {};
@@ -2380,72 +1458,100 @@ function handleHabitSubmit(form) {
   const reminderEnabled = fd.get('reminderEnabled') === 'on';
   const reminderTime = String(fd.get('reminderTime') || form.elements.reminderTime.value || '');
   if (reminderEnabled && !isValidTime(reminderTime)) errors.reminderTime = 'Enter a valid reminder time (HH:MM).';
+  if (showFormErrors(form, errors)) return;
 
-  form.querySelectorAll('[data-error-for]').forEach(el => { el.textContent = errors[el.dataset.errorFor] || ''; });
-  [['name', 'name'], ['customCategory', 'customCategory'], ['timesPerWeek', 'timesPerWeek'], ['reminderTime', 'reminderTime']].forEach(([field, key]) => {
-    const el = form.elements[field];
-    if (el) el.setAttribute('aria-invalid', errors[key] ? 'true' : 'false');
-  });
-  const firstBad = Object.keys(errors)[0];
-  if (firstBad) {
-    const el = firstBad === 'days' ? form.querySelector('input[name="days"]') : form.elements[firstBad];
-    if (el && el.focus) el.focus();
-    return;
-  }
+  const existing = editingId ? findHabit(editingId) : null;
   const data = {
     name, description: cleanText(fd.get('description'), 200),
-    category: CATEGORY_IDS.has(category) ? category : 'custom', customCategory: category === 'custom' ? customCategory : '',
+    category: CATEGORIES.some(c => c.id === category) ? category : 'custom', customCategory: category === 'custom' ? customCategory : '',
     icon: HABIT_ICONS.includes(fd.get('icon')) ? fd.get('icon') : 'target',
     color: COLORS.includes(fd.get('color')) ? fd.get('color') : COLORS[0],
     frequency, scheduledDays: frequency === 'specific' ? scheduledDays : [],
-    timesPerWeek: frequency === 'weekly' ? timesPerWeek : (findHabit(editingId) || {}).timesPerWeek || 3,
+    timesPerWeek: frequency === 'weekly' ? timesPerWeek : (existing ? existing.timesPerWeek : 3),
     target: cleanText(fd.get('target'), 40),
     reminderEnabled, reminderTime: isValidTime(reminderTime) ? reminderTime : '08:00',
   };
-  if (editingId) {
-    const h = findHabit(editingId);
-    if (!h) { closeAllModals(); toast('That habit no longer exists.', 'error'); render(); return; }
-    Object.assign(h, data);
-  } else {
-    const now = new Date();
-    st.habits.push({ id: uid(), ...data, createdAt: now.toISOString(), startDate: toKey(now), archived: false });
-  }
-  closeModal(undefined, true);
-  commit();
-  toast(editingId ? `Saved changes to “${name}”` : `“${name}” added — you've got this!`, 'success');
-  if (reminderEnabled && !st.settings.notifyInApp && !(st.settings.notifyBrowser && notifStatus() === 'granted')) {
-    toast('Reminder saved, but all notification types are turned off in Settings.', 'warning', { duration: 6000 });
-  }
+
+  return withBusyForm(form, async () => {
+    try {
+      if (editingId) {
+        const saved = await Api.put(`/api/habits/${encodeURIComponent(editingId)}`, data);
+        const h = findHabit(editingId);
+        if (h) Object.assign(h, saved);
+      } else {
+        st.habits.push(await Api.post('/api/habits', { ...data, today: todayKey() }));
+      }
+    } catch (e) {
+      if (e.status === 409) { showFormErrors(form, { name: e.message }); return; }
+      if (e.status === 422) { toast(e.message, 'error', { duration: 6000 }); return; }
+      if (e.status === 404) { closeAllModals(); toast(e.message, 'error'); reload(); return; }
+      apiFail(e);
+      return;
+    }
+    closeModal(undefined, true);
+    refresh();
+    toast(editingId ? `Saved changes to “${name}”` : `“${name}” added — you've got this!`, 'success');
+    if (reminderEnabled && !st.settings.notifyInApp && !(st.settings.notifyBrowser && notifStatus() === 'granted')) {
+      toast('Reminder saved, but all notification types are turned off in Settings.', 'warning', { duration: 6000 });
+    }
+  });
 }
 
 /* =========================================================
-   10. Mutations & actions
+   10. Mutations & actions (each one is persisted through the API)
    ========================================================= */
-/** Persist, refresh derived data and re-render. Every state change goes through here. */
-function commit() {
+/** Re-derive statistics, check achievements and redraw after any change. */
+function refresh() {
   invalidate();
   evaluateAchievements(false);
-  Store.save();
   render();
 }
+/** Reloads all data from the server (after bulk operations, or when another device changed it). */
+async function reload({ silent = true } = {}) {
+  try {
+    await Store.load();
+    invalidate();
+    evaluateAchievements(true);
+    render();
+  } catch (e) {
+    if (!silent) apiFail(e);
+  }
+}
 
-function toggleCompletion(id, key, { silent = false } = {}) {
+const pendingToggles = new Set();
+/** Completing is optimistic: the UI updates immediately and rolls back if the server rejects it. */
+async function toggleCompletion(id, key, { silent = false } = {}) {
   const h = findHabit(id);
   if (!h) { toast('That habit no longer exists.', 'error'); render(); return; }
   if (!isValidKey(key)) { toast('That date is not valid.', 'error'); return; }
   if (key > todayKey()) { toast("You can't complete a habit in the future.", 'warning'); return; }
   if (key < h.startDate) { toast(`“${h.name}” wasn't being tracked on that date.`, 'warning'); return; }
+  const lock = `${id}|${key}`;
+  if (pendingToggles.has(lock)) return;
+  pendingToggles.add(lock);
   const st = S();
   const map = st.completions[h.id] || (st.completions[h.id] = {});
-  if (map[key]) {
-    delete map[key];
-    commit();
-    if (!silent) toast(`“${h.name}” marked as not done`, 'info', { action: { label: 'Undo', run: () => { if (!isDone(h, key)) toggleCompletion(id, key, { silent: true }); } } });
+  const wasDone = !!map[key];
+  const previous = map[key];
+  if (wasDone) delete map[key]; else map[key] = new Date().toISOString();
+  refresh();
+  try {
+    const url = `/api/habits/${encodeURIComponent(h.id)}/completions/${key}`;
+    if (wasDone) await Api.del(url);
+    else map[key] = (await Api.put(url)).completedAt;
+  } catch (e) {
+    if (wasDone) map[key] = previous; else delete map[key];
+    refresh();
+    apiFail(e);
+    return;
+  } finally {
+    pendingToggles.delete(lock);
+  }
+  if (silent) return;
+  if (wasDone) {
+    toast(`“${h.name}” marked as not done`, 'info', { action: { label: 'Undo', run: () => { if (!isDone(h, key)) toggleCompletion(id, key, { silent: true }); } } });
     return;
   }
-  map[key] = new Date().toISOString();
-  commit();
-  if (silent) return;
   const s = streakInfo(h);
   const msg = s.current > 1 && key === todayKey() ? `${h.name} done · ${streakText(s.current, s.unit)} streak` : `${h.name} completed`;
   toast(msg, 'success', { action: { label: 'Undo', run: () => { if (isDone(h, key)) toggleCompletion(id, key, { silent: true }); } } });
@@ -2453,16 +1559,17 @@ function toggleCompletion(id, key, { silent = false } = {}) {
   if (key === todayKey() && ds.scheduled > 1 && ds.done === ds.scheduled) toast(html`<strong>Perfect day!</strong>Every habit scheduled for today is complete.`, 'achievement');
 }
 
-function setArchived(id, archived) {
+async function setArchived(id, archived, { silent = false } = {}) {
   const h = findHabit(id);
   if (!h) { toast('That habit no longer exists.', 'error'); render(); return; }
-  if (!archived && activeHabits().some(x => x.name.toLowerCase() === h.name.toLowerCase())) {
-    toast(`An active habit named “${h.name}” already exists. Rename one of them first.`, 'error'); return;
+  try {
+    Object.assign(h, await Api.patch(`/api/habits/${encodeURIComponent(id)}/archive`, { archived }));
+  } catch (e) { apiFail(e); return; }
+  refresh();
+  if (!silent) {
+    toast(archived ? `“${h.name}” archived. History is kept.` : `“${h.name}” restored`, 'success',
+      { action: { label: 'Undo', run: () => setArchived(id, !archived, { silent: true }) } });
   }
-  h.archived = archived;
-  commit();
-  toast(archived ? `“${h.name}” archived. History is kept.` : `“${h.name}” restored`, 'success',
-    { action: { label: 'Undo', run: () => { const x = findHabit(id); if (x) { x.archived = !archived; commit(); } } } });
 }
 
 async function deleteHabit(id) {
@@ -2475,31 +1582,47 @@ async function deleteHabit(id) {
     confirmLabel: 'Delete habit', danger: true,
   });
   if (!ok) return;
+  try { await Api.del(`/api/habits/${encodeURIComponent(id)}`); }
+  catch (e) { apiFail(e); if (e.status === 404) reload(); return; }
   const st = S();
   st.habits = st.habits.filter(x => x.id !== id);
   delete st.completions[id];
   closeAllModals();
-  commit();
+  refresh();
   toast(`“${h.name}” deleted`, 'info');
 }
 
-function exportData() {
-  const st = S();
-  const completions = [];
-  for (const [habitId, days] of Object.entries(st.completions)) {
-    for (const [date, completedAt] of Object.entries(days)) completions.push({ habitId, date, completed: true, completedAt });
-  }
-  completions.sort((a, b) => a.date.localeCompare(b.date));
-  const data = { app: 'HabitFlow', schemaVersion: SCHEMA_VERSION, exportedAt: new Date().toISOString(), profile: st.profile, settings: st.settings, habits: st.habits, completions, achievements: st.achievements };
+/** Settings are saved optimistically and reverted if the server rejects them. */
+async function saveSettings(patch) {
+  const st = S(), before = { ...st.settings };
+  Object.assign(st.settings, patch);
+  cacheTheme();
+  render();
   try {
-    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+    await Api.put('/api/settings', st.settings);
+    return true;
+  } catch (e) {
+    st.settings = before;
+    cacheTheme();
+    render();
+    apiFail(e);
+    return false;
+  }
+}
+
+async function exportData() {
+  try {
+    const res = await fetch('/api/export', { credentials: 'same-origin' });
+    if (res.status === 401) { sessionExpired(); return; }
+    if (!res.ok) throw new Error();
+    const url = URL.createObjectURL(await res.blob());
     const a = document.createElement('a');
     a.href = url; a.download = `habitflow-backup-${todayKey()}.json`;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 2000);
-    toast(`Exported ${plural(st.habits.length, 'habit')} and ${plural(completions.length, 'record')}`, 'success');
+    toast(`Exported ${plural(S().habits.length, 'habit')} with their history`, 'success');
   } catch (e) {
-    toast('Export failed. Your browser blocked the download.', 'error');
+    toast('Export failed. Please try again.', 'error');
   }
 }
 
@@ -2508,32 +1631,30 @@ async function importFile(file) {
   if (file.size > MAX_IMPORT_BYTES) { toast('That file is too large to be a HabitFlow backup (max 5 MB).', 'error'); return; }
   let text;
   try { text = await file.text(); } catch (e) { toast('Could not read the selected file.', 'error'); return; }
-  let obj;
-  try { obj = JSON.parse(text); } catch (e) { toast('Import failed: the file is not valid JSON.', 'error', { duration: 6000 }); return; }
-  let result;
-  try { result = normalizeState(obj); } catch (e) { toast(`Import failed: ${e.message}`, 'error', { duration: 6000 }); return; }
-  const { state: next, report } = result;
-  if (!next.habits.length) { toast('Import failed: the file contains no valid habits.', 'error'); return; }
-  const extra = [report.skipped ? `${plural(report.skipped, 'invalid habit')} will be skipped.` : '', report.invalidCompletions ? `${plural(report.invalidCompletions, 'invalid record')} will be ignored.` : ''].filter(Boolean).join(' ');
+  try { JSON.parse(text); } catch (e) { toast('Import failed: the file is not valid JSON.', 'error', { duration: 6000 }); return; }
+  let preview;
+  try { preview = await Api.post('/api/import?dryRun=true', text); }
+  catch (e) { apiFail(e); return; }
+  const r = preview.report;
+  const extra = [r.skipped ? `${plural(r.skipped, 'invalid habit')} will be skipped.` : '', r.invalidCompletions ? `${plural(r.invalidCompletions, 'invalid record')} will be ignored.` : ''].filter(Boolean).join(' ');
   const ok = await confirmDialog({
     title: 'Replace your data?',
-    message: `Importing “${file.name}” will replace your current data with ${plural(next.habits.length, 'habit')} and ${plural(report.completions, 'completion record')}. ${extra}`,
+    message: `Importing “${file.name}” will replace your current habits with ${plural(r.habits, 'habit')} and ${plural(r.completions, 'completion record')}. ${extra}`,
     confirmLabel: 'Import and replace', danger: true,
   });
   if (!ok) return;
-  Store.replace(next);
-  invalidate();
-  evaluateAchievements(true);
-  commit();
+  try { await Api.post('/api/import', text); }
+  catch (e) { apiFail(e); return; }
+  await reload({ silent: false });
   toast('Data imported successfully', 'success');
 }
 
 async function resetData() {
-  const ok = await confirmDialog({ title: 'Reset all data?', message: 'Every habit, completion record, achievement and setting will be permanently deleted from this browser. Export a backup first if you might want it later.', confirmLabel: 'Reset everything', danger: true });
+  const ok = await confirmDialog({ title: 'Reset all data?', message: 'Every habit, completion record, achievement and notification will be permanently deleted, and settings return to their defaults. Your account stays. Export a backup first if you might want it later.', confirmLabel: 'Reset everything', danger: true });
   if (!ok) return;
-  Store.replace(defaultState());
+  try { await Api.post('/api/reset'); } catch (e) { apiFail(e); return; }
   ui.query = ''; $('#global-search').value = ''; ui.calHabit = 'all';
-  commit();
+  await reload({ silent: false });
   toast('All data has been reset', 'info');
 }
 
@@ -2542,36 +1663,126 @@ async function restoreSample() {
     const ok = await confirmDialog({ title: 'Load sample data?', message: 'This replaces your current habits and history with the six sample habits and 30 days of example history. Your profile and settings are kept.', confirmLabel: 'Load sample data', danger: true });
     if (!ok) return;
   }
-  Store.replace(buildSampleState(S()));
-  invalidate();
-  evaluateAchievements(true);
-  commit();
+  try { await Api.post('/api/sample', clientDay()); } catch (e) { apiFail(e); return; }
+  await reload({ silent: false });
   toast('Sample habits loaded', 'success');
 }
 
 async function setBrowserNotifications(input) {
-  const st = S(), perm = notifStatus();
-  if (!input.checked) { st.settings.notifyBrowser = false; Store.save(); render(); return; }
+  const perm = notifStatus();
+  if (!input.checked) { saveSettings({ notifyBrowser: false }); return; }
   if (perm === 'unsupported') { input.checked = false; toast('This browser does not support notifications.', 'error'); return; }
-  if (perm === 'denied') { input.checked = false; toast('Notifications are blocked for this page. Allow them in your browser settings first.', 'error', { duration: 6000 }); render(); return; }
+  if (perm === 'denied') { input.checked = false; toast('Notifications are blocked for this site. Allow them in your browser settings first.', 'error', { duration: 6000 }); render(); return; }
   let result = perm;
   if (perm === 'default') {
     try { result = await Notification.requestPermission(); } catch (e) { result = 'denied'; }
   }
   if (result === 'granted') {
-    st.settings.notifyBrowser = true;
-    toast('Browser notifications enabled', 'success');
+    if (await saveSettings({ notifyBrowser: true })) toast('Browser notifications enabled', 'success');
   } else {
-    st.settings.notifyBrowser = false;
+    input.checked = false;
+    saveSettings({ notifyBrowser: false });
     toast(result === 'denied' ? 'Permission was denied, so browser notifications stay off.' : 'Permission was not granted. Browser notifications stay off.', 'warning', { duration: 6000 });
   }
-  Store.save();
-  render();
 }
 
 function sendBrowserNotification(title, body, tag) {
   if (!S().settings.notifyBrowser || notifStatus() !== 'granted') return false;
   try { new Notification(title, { body, tag }); return true; } catch (e) { return false; }
+}
+
+/* ---------- Account actions ---------- */
+async function logout() {
+  try { await Api.post('/api/auth/logout'); }
+  catch (e) { if (e.status !== 401) { apiFail(e); return; } }
+  location.replace('/login?signedout=1');
+}
+
+async function logoutOthers() {
+  const ok = await confirmDialog({ title: 'Sign out other sessions?', message: 'HabitFlow will be signed out on every other browser and device. You stay signed in here.', confirmLabel: 'Sign out others' });
+  if (!ok) return;
+  try {
+    const r = await Api.post('/api/auth/logout-others');
+    toast(r.signedOut ? `Signed out of ${plural(r.signedOut, 'other session')}` : 'There were no other active sessions', 'success');
+  } catch (e) { apiFail(e); }
+}
+
+const fieldError = name => html`<p class="field-error" id="err-${name}" data-error-for="${name}" aria-live="polite"></p>`;
+
+function openPasswordModal() {
+  openModal(html`<form id="password-form" novalidate>
+    <div class="modal-head">
+      <div class="confirm-ico">${icon('lock')}</div>
+      <div><h2 id="modal-title">Change password</h2><p class="modal-sub">You stay signed in here; other devices are signed out.</p></div>
+      <button type="button" class="btn-icon" data-action="modal-close" aria-label="Close dialog">${icon('x')}</button>
+    </div>
+    <div class="modal-body">
+      <div class="field"><label for="pw-current">Current password</label>
+        <input class="input" type="password" id="pw-current" name="currentPassword" maxlength="128" autocomplete="current-password" aria-describedby="err-currentPassword" autofocus>${fieldError('currentPassword')}</div>
+      <div class="field"><label for="pw-new">New password</label>
+        <input class="input" type="password" id="pw-new" name="newPassword" maxlength="128" autocomplete="new-password" aria-describedby="pw-hint err-newPassword">
+        <p class="field-hint" id="pw-hint">At least 8 characters, including a letter and a number.</p>${fieldError('newPassword')}</div>
+      <div class="field"><label for="pw-confirm">Confirm new password</label>
+        <input class="input" type="password" id="pw-confirm" name="confirmPassword" maxlength="128" autocomplete="new-password" aria-describedby="err-confirmPassword">${fieldError('confirmPassword')}</div>
+    </div>
+    <div class="modal-foot"><span class="spacer"></span>
+      <button type="button" class="btn btn-ghost" data-action="modal-close">Cancel</button>
+      <button type="submit" class="btn btn-primary">Update password</button></div>
+  </form>`);
+}
+
+function handlePasswordSubmit(form) {
+  const f = form.elements, errors = {};
+  const current = f.currentPassword.value, next = f.newPassword.value, confirm = f.confirmPassword.value;
+  if (!current) errors.currentPassword = 'Enter your current password.';
+  if (next.length < 8) errors.newPassword = 'Use at least 8 characters.';
+  else if (!/[A-Za-z]/.test(next) || !/\d/.test(next)) errors.newPassword = 'Include at least one letter and one number.';
+  else if (next === current) errors.newPassword = 'Choose a password different from your current one.';
+  if (!errors.newPassword && confirm !== next) errors.confirmPassword = "Passwords don't match.";
+  if (showFormErrors(form, errors)) return;
+  return withBusyForm(form, async () => {
+    try { await Api.post('/api/auth/password', { currentPassword: current, newPassword: next }); }
+    catch (e) {
+      if (e.status === 400 && /current/i.test(e.message)) showFormErrors(form, { currentPassword: e.message });
+      else if (e.status === 400 || e.status === 422) showFormErrors(form, { newPassword: e.message });
+      else apiFail(e);
+      return;
+    }
+    closeModal(undefined, true);
+    toast('Password updated. Other devices have been signed out.', 'success');
+  });
+}
+
+function openDeleteAccountModal() {
+  openModal(html`<form id="delete-account-form" novalidate>
+    <div class="modal-head">
+      <div class="confirm-ico danger">${icon('alert')}</div>
+      <div><h2 id="modal-title">Delete your account?</h2><p class="modal-sub">This can't be undone.</p></div>
+      <button type="button" class="btn-icon" data-action="modal-close" aria-label="Close dialog">${icon('x')}</button>
+    </div>
+    <div class="modal-body">
+      <p>Your account (${S().user.email}), ${plural(S().habits.length, 'habit')}, all completion history and achievements will be permanently deleted. Export a backup first if you might want it later.</p>
+      <div class="field"><label for="del-password">Enter your password to confirm</label>
+        <input class="input" type="password" id="del-password" name="password" maxlength="128" autocomplete="current-password" aria-describedby="err-password" autofocus>${fieldError('password')}</div>
+    </div>
+    <div class="modal-foot"><span class="spacer"></span>
+      <button type="button" class="btn btn-ghost" data-action="modal-close">Cancel</button>
+      <button type="submit" class="btn btn-danger">Delete my account</button></div>
+  </form>`);
+}
+
+function handleDeleteAccount(form) {
+  const password = form.elements.password.value;
+  if (showFormErrors(form, password ? {} : { password: 'Enter your password.' })) return;
+  return withBusyForm(form, async () => {
+    try { await Api.post('/api/auth/delete-account', { password }); }
+    catch (e) {
+      if (e.status === 400) showFormErrors(form, { password: e.message });
+      else apiFail(e);
+      return;
+    }
+    location.replace('/login?deleted=1');
+  });
 }
 
 /* =========================================================
@@ -2596,7 +1807,7 @@ function checkReminders() {
     }
     sendBrowserNotification('HabitFlow reminder', body, `habitflow-${h.id}`);
   }
-  if (changed) { Store.save(); renderChrome(); if (ui.bellOpen) renderBell(); }
+  if (changed) { saveReminderLog(); renderChrome(); if (ui.bellOpen) renderBell(); }
 }
 
 /* =========================================================
@@ -2634,9 +1845,6 @@ function renderChrome() {
   badge.hidden = !unread;
   badge.textContent = unread > 9 ? '9+' : String(unread);
   $('#bell-btn').setAttribute('aria-label', unread ? `Notifications, ${unread} unread` : 'Notifications');
-  const banner = $('#storage-banner');
-  banner.hidden = Store.persistent();
-  if (!Store.persistent()) $('#storage-banner-text').textContent = 'Browser storage is unavailable (private mode or blocked). Your changes will be lost when you close this tab.';
 }
 
 function renderBell() {
@@ -2712,15 +1920,27 @@ const ACTIONS = {
   unarchive: t => setArchived(t.dataset.id, false),
   delete: t => deleteHabit(t.dataset.id),
   'modal-close': () => closeModal(undefined, false),
-  'theme-toggle': () => { S().settings.theme = effectiveTheme() === 'dark' ? 'light' : 'dark'; Store.save(); render(); },
+  'theme-toggle': () => saveSettings({ theme: effectiveTheme() === 'dark' ? 'light' : 'dark' }),
   'open-sidebar': () => { $('#app').classList.add('sidebar-open'); $('.nav-item').focus(); },
   'close-sidebar': () => $('#app').classList.remove('sidebar-open'),
   bell: () => {
     toggleBell();
-    if (ui.bellOpen && S().inbox.some(n => !n.read)) { S().inbox.forEach(n => { n.read = true; }); Store.save(); renderChrome(); }
+    if (ui.bellOpen && S().inbox.some(n => !n.read)) {
+      S().inbox.forEach(n => { n.read = true; });
+      renderChrome();
+      Api.post('/api/notifications/read').catch(() => { /* not critical */ });
+    }
   },
-  'bell-read': () => { S().inbox.forEach(n => { n.read = true; }); Store.save(); renderChrome(); renderBell(); },
-  'bell-clear': () => { S().inbox = []; Store.save(); renderChrome(); renderBell(); },
+  'bell-read': () => {
+    S().inbox.forEach(n => { n.read = true; });
+    renderChrome(); renderBell();
+    Api.post('/api/notifications/read').catch(apiFail);
+  },
+  'bell-clear': async () => {
+    try { await Api.del('/api/notifications'); } catch (e) { apiFail(e); return; }
+    S().inbox = [];
+    renderChrome(); renderBell();
+  },
   'bell-close-link': () => toggleBell(false),
   'set-status': t => { ui.status = t.dataset.status; render(); },
   'clear-search': () => { ui.query = ''; $('#global-search').value = ''; render(); },
@@ -2738,6 +1958,11 @@ const ACTIONS = {
     if (sendBrowserNotification('HabitFlow', 'Notifications are working. Small habits, big transformations!', 'habitflow-test')) toast('Test notification sent', 'success');
     else toast('The browser did not show the notification. Check its permission settings.', 'error');
   },
+  logout,
+  'logout-others': logoutOthers,
+  'change-password': openPasswordModal,
+  'delete-account': openDeleteAccountModal,
+  'retry-load': () => location.reload(),
 };
 
 function selectCalendarDay(key) {
@@ -2750,53 +1975,82 @@ function selectCalendarDay(key) {
 document.addEventListener('click', e => {
   if (ui.bellOpen && !e.target.closest('.bell-wrap')) toggleBell(false);
   const t = e.target.closest('[data-action]');
-  if (!t || (t.disabled)) return;
-  const fn = ACTIONS[t.dataset.action];
-  if (!fn) return;
+  if (!t || t.disabled) return;
+  const name = t.dataset.action;
+  const fn = ACTIONS[name];
+  if (!fn || (!S() && name !== 'retry-load')) return; // ignore clicks until data has loaded
   if (t.tagName !== 'A') e.preventDefault();
   fn(t, e);
 });
 
+const FORM_HANDLERS = { 'habit-form': handleHabitSubmit, 'password-form': handlePasswordSubmit, 'delete-account-form': handleDeleteAccount };
 document.addEventListener('submit', e => {
-  if (e.target.id === 'habit-form') { e.preventDefault(); handleHabitSubmit(e.target); }
+  const handler = FORM_HANDLERS[e.target.id];
+  if (!handler) return;
+  e.preventDefault();
+  handler(e.target);
 });
 
-document.addEventListener('change', e => {
+/** Saves a single-habit change (used by the reminder controls in Settings). */
+async function saveHabitPatch(h, patch, successMsg) {
+  const before = { ...h };
+  Object.assign(h, patch);
+  render();
+  try {
+    Object.assign(h, await Api.put(`/api/habits/${encodeURIComponent(h.id)}`, habitPayload(h)));
+    toast(successMsg, 'success');
+  } catch (e) {
+    Object.assign(h, before);
+    render();
+    apiFail(e);
+  }
+}
+
+document.addEventListener('change', async e => {
   const t = e.target, st = S();
+  if (!st) return;
   const form = t.closest('#habit-form');
   if (form) { syncHabitForm(form, t); return; }
   if (t.id === 'filter-category') { ui.category = t.value; render(); }
   else if (t.id === 'filter-sort') { ui.sort = t.value; render(); }
   else if (t.id === 'cal-habit') { ui.calHabit = t.value; render(); }
-  else if (t.name === 'theme-pref') { st.settings.theme = t.value; Store.save(); render(); }
-  else if (t.id === 'week-start') { st.settings.weekStart = Number(t.value); commit(); toast(`Weeks now start on ${DAY_LONG[st.settings.weekStart]}`, 'success'); }
-  else if (t.id === 'notify-inapp') { st.settings.notifyInApp = t.checked; Store.save(); toast(t.checked ? 'In-app reminders on' : 'In-app reminders off', 'info'); }
+  else if (t.name === 'theme-pref') saveSettings({ theme: t.value });
+  else if (t.id === 'week-start') {
+    if (await saveSettings({ weekStart: Number(t.value) })) { refresh(); toast(`Weeks now start on ${DAY_LONG[st.settings.weekStart]}`, 'success'); }
+  }
+  else if (t.id === 'notify-inapp') {
+    if (await saveSettings({ notifyInApp: t.checked })) toast(t.checked ? 'In-app reminders on' : 'In-app reminders off', 'info');
+  }
   else if (t.id === 'notify-browser') setBrowserNotifications(t);
   else if (t.id === 'profile-name') {
     const name = cleanText(t.value, 40);
     if (!name) { toast('Your name cannot be empty.', 'error'); t.value = st.profile.name; return; }
-    st.profile.name = name; Store.save(); renderChrome(); toast('Profile updated', 'success');
+    try { await Api.put('/api/profile', { name }); }
+    catch (err) { t.value = st.profile.name; apiFail(err); return; }
+    st.profile.name = name; st.user.name = name;
+    renderChrome();
+    toast('Profile updated', 'success');
   }
   else if (t.id === 'import-file') importFile(t.files && t.files[0]);
   else if (t.dataset.remToggle) {
     const h = findHabit(t.dataset.remToggle);
     if (!h) { toast('That habit no longer exists.', 'error'); render(); return; }
-    if (t.checked && !isValidTime(h.reminderTime)) h.reminderTime = '08:00';
-    h.reminderEnabled = t.checked; Store.save(); render();
-    toast(t.checked ? `Reminder for “${h.name}” at ${fmtTime(h.reminderTime)}` : `Reminder for “${h.name}” turned off`, 'info');
+    const time = isValidTime(h.reminderTime) ? h.reminderTime : '08:00';
+    saveHabitPatch(h, { reminderEnabled: t.checked, reminderTime: time },
+      t.checked ? `Reminder for “${h.name}” at ${fmtTime(time)}` : `Reminder for “${h.name}” turned off`);
   }
   else if (t.dataset.remTime) {
     const h = findHabit(t.dataset.remTime);
     if (!h) { toast('That habit no longer exists.', 'error'); render(); return; }
     if (!isValidTime(t.value)) { toast('Please enter a valid time (HH:MM).', 'error'); t.value = h.reminderTime; return; }
-    h.reminderTime = t.value;
-    if (st.reminderLog.date === todayKey()) st.reminderLog.fired = st.reminderLog.fired.filter(x => x !== h.id);
-    Store.save(); renderChrome(); toast(`“${h.name}” reminder set for ${fmtTime(h.reminderTime)}`, 'success');
+    if (st.reminderLog.date === todayKey()) { st.reminderLog.fired = st.reminderLog.fired.filter(x => x !== h.id); saveReminderLog(); }
+    saveHabitPatch(h, { reminderTime: t.value }, `“${h.name}” reminder set for ${fmtTime(t.value)}`);
   }
 });
 
 const searchInput = $('#global-search');
 searchInput.addEventListener('input', () => {
+  if (!S()) return;
   ui.query = searchInput.value.slice(0, 60);
   if (ui.view !== 'habits') { ui.status = ui.status === 'archived' ? 'archived' : 'all'; navigate('habits'); }
   else render();
@@ -2811,6 +2065,7 @@ document.addEventListener('keydown', e => {
     return;
   }
   if (e.key === 'Tab' && modalStack.length) { trapFocus(e); return; }
+  if (!S()) return;
   // Arrow-key navigation inside the calendar grid
   if (e.target.classList && e.target.classList.contains('cal-cell') && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
     e.preventDefault();
@@ -2832,33 +2087,18 @@ document.addEventListener('mouseout', e => { const t = e.target.closest('[data-t
 document.addEventListener('focusin', e => { const t = e.target.closest && e.target.closest('[data-tip]'); if (t && e.target.matches(':focus-visible')) showTip(t); });
 document.addEventListener('focusout', () => hideTip());
 window.addEventListener('scroll', hideTip, { passive: true });
-window.addEventListener('hashchange', routeFromHash);
+window.addEventListener('hashchange', () => { if (S()) routeFromHash(); });
 
-// Keep in sync with other tabs editing the same data
-window.addEventListener('storage', e => {
-  if (e.key !== STORAGE_KEY) return;
-  Store.load();
-  render();
-});
-// Follow OS theme when preference is "system"
+// Follow the OS theme when the preference is "system"
 if (window.matchMedia) {
   const mq = window.matchMedia('(prefers-color-scheme: dark)');
-  const onTheme = () => { if (S().settings.theme === 'system') renderChrome(); };
+  const onTheme = () => { if (S() && S().settings.theme === 'system') renderChrome(); };
   if (mq.addEventListener) mq.addEventListener('change', onTheme); else if (mq.addListener) mq.addListener(onTheme);
 }
 
 /* =========================================================
    15. Boot
    ========================================================= */
-document.querySelectorAll('[data-icon]').forEach(el => setHTML(el, icon(el.dataset.icon)));
-const loadStatus = Store.load();
-evaluateAchievements(true);
-Store.save();
-routeFromHash();
-if (loadStatus === 'recovered') toast('Saved data was unreadable, so HabitFlow started fresh. A backup of the old data was kept in storage.', 'warning', { duration: 8000 });
-if (loadStatus === 'seeded') toast(html`<strong>Welcome to HabitFlow!</strong>We added sample habits so you can explore. Edit or remove them anytime.`, 'info', { duration: 7000 });
-
-// Clock: day rollover + reminders
 let lastDay = todayKey();
 function tick() {
   const k = todayKey();
@@ -2869,10 +2109,33 @@ function tick() {
   }
   checkReminders();
 }
-tick();
-setInterval(tick, 30000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+
+document.querySelectorAll('[data-icon]').forEach(el => setHTML(el, icon(el.dataset.icon)));
+setHTML(viewEl, html`<div class="loading" role="status"><span class="spinner" aria-hidden="true"></span>Loading your habits…</div>`);
+
+(async () => {
+  try {
+    await Store.load();
+  } catch (e) {
+    if (e.status === 401) return; // redirecting to sign in
+    setHTML(viewEl, html`<div class="card">${emptyState({ iconName: 'alert', title: "Couldn't load your data", text: e.message,
+      actions: html`<button type="button" class="btn btn-primary" data-action="retry-load">${icon('refresh')}Try again</button>` })}</div>`);
+    return;
+  }
+  invalidate();
+  evaluateAchievements(true);
+  routeFromHash();
+  if (!S().habits.length && !sessionStorage.getItem('habitflow:welcomed')) {
+    toast(html`<strong>Welcome to HabitFlow!</strong>Create your first habit, or load the sample habits from Settings.`, 'info', { duration: 7000 });
+  }
+  try { sessionStorage.setItem('habitflow:welcomed', '1'); } catch (e) { /* ignore */ }
+  tick();
+  setInterval(tick, 30000);
+  // Pick up changes made on other devices when the tab becomes active again.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    tick();
+    if (Store.age() > 60000 && !modalStack.length) reload();
+  });
 })();
-</script>
-</body>
-</html>
+})();
